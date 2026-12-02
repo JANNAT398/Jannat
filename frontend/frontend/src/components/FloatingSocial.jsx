@@ -1,15 +1,20 @@
 import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectSiteSettings } from '../slices/storeDataSlice'
 import { FaWhatsapp, FaTimes, FaCommentAlt } from 'react-icons/fa'
 import { FaFacebookMessenger } from 'react-icons/fa6'
 import { whatsappLink, site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
 
-const messengerHandle = site.social.facebook
-  ? site.social.facebook.replace(/^https?:\/\/(www\.)?facebook\.com\//, '')
-  : 'fungearbd'
+const getMessengerHandle = () =>
+  site.social.facebook
+    ? site.social.facebook.replace(/^https?:\/\/(www\.)?facebook\.com\//, '').replace(/\/+$/, '')
+    : 'fungearbd'
 
 const FloatingSocial = () => {
   const [open, setOpen] = useState(false)
+  useSelector(selectSiteSettings) // re-render when admin social links change
+  const messengerHandle = getMessengerHandle()
   const { language } = useTranslation()
 
   const socials = [

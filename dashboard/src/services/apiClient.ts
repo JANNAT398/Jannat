@@ -23,12 +23,13 @@ export const STORAGE_KEYS = {
   BLOGS: 'fg_blogs',
   FAQS: 'fg_faqs',
   PAGES: 'fg_pages',
+  CONTACT_MESSAGES: 'fg_contact_messages',
   BACKEND_CONFIG: 'fg_admin_backend_config',
   API_LOGS: 'fg_admin_api_logs',
 } as const
 
 export const DEFAULT_BACKEND_CONFIG: BackendConfig = {
-  mode: 'demo',
+  mode: import.meta.env.VITE_API_BASE_URL ? 'api' : 'demo',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
   authToken: '',
   storefrontUrl: import.meta.env.VITE_STOREFRONT_URL || 'http://localhost:5173',
@@ -164,7 +165,8 @@ export async function dispatchAdminRequest<T>({
         statusCode: response.status,
         payload,
       })
-      return remoteData ?? localResult
+      void remoteData
+      return localResult
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Network request failed'
       recordLog({
@@ -225,4 +227,41 @@ export async function testBackendConnection(apiBaseUrl: string, authToken: strin
   } finally {
     clearTimeout(timer)
   }
+}
+
+function apiHeaders(cfg: BackendConfig, json = false): Record<string, string> {
+  const headers: Record<string, string> = json ? { 'Content-Type': 'application/json' } : {}
+  if (cfg.authToken.trim()) headers.Authorization = `Bearer ${cfg.authToken.trim()}`
+  return headers
+}
+
+/** Loads every store collection from the backend (api mode only). */
+export async function fetchAdminBootstrap<T>(): Promise<T> {
+  const cfg = getBackendConfig()
+  const res = await fetch(`${cfg.apiBaseUrl.replace(/\/+$/, '')}/admin/bootstrap`, { headers: apiHeaders(cfg) })
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
+  return (await res.json()) as T
+}
+
+/**
+ * Uploads an image file. In api mode the backend stores it and returns a public URL;
+ * in demo mode the image is inlined as a data URL.
+ */
+export async function uploadAdminImage(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(new Error('Could not read the selected file'))
+    reader.readAsDataURL(file)
+  })
+  const cfg = getBackendConfig()
+  if (cfg.mode !== 'api') return dataUrl
+  const res = await fetch(`${cfg.apiBaseUrl.replace(/\/+$/, '')}/admin/uploads`, {
+    method: 'POST',
+    headers: apiHeaders(cfg, true),
+    body: JSON.stringify({ dataUrl, filename: file.name }),
+  })
+  if (!res.ok) throw new Error((await res.text().catch(() => '')) || `Upload failed (${res.status})`)
+  const data = (await res.json()) as { url: string }
+  return data.url
 }

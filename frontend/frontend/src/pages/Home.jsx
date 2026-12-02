@@ -12,6 +12,7 @@ const FeaturedCollections = lazy(() => import('../components/home/FeaturedCollec
 const Testimonials = lazy(() => import('../components/Testimonials'))
 const QuickViewModal = lazy(() => import('../components/QuickViewModal'))
 import { selectAllProducts } from '../slices/productSlice'
+import { selectTrustFeatures } from '../slices/storeDataSlice'
 import {
   getTrendingProducts,
   getBestSellingProducts,
@@ -22,14 +23,25 @@ import { useTranslation } from '../hooks/useTranslation'
 const Home = () => {
   const [quickView, setQuickView] = useState(null)
   const openQuickView = useCallback((product) => setQuickView(product), [])
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const cmsTrustFeatures = useSelector(selectTrustFeatures)
+  const TRUST_ICONS = { truck: FaTruck, shield: FaShieldAlt, undo: FaUndoAlt, headset: FaHeadset }
 
-  const features = [
+  const defaultFeatures = [
     { icon: FaTruck, title: t('freeShipping'), desc: t('freeShippingDesc') },
     { icon: FaShieldAlt, title: t('securePayment'), desc: t('securePaymentDesc') },
     { icon: FaUndoAlt, title: t('easyReturn'), desc: t('easyReturnDesc') },
     { icon: FaHeadset, title: t('dedicatedSupport'), desc: t('dedicatedSupportDesc') },
   ]
+  const features = Array.isArray(cmsTrustFeatures)
+    ? cmsTrustFeatures
+        .filter((f) => f.active !== false)
+        .map((f) => ({
+          icon: TRUST_ICONS[f.icon] || FaShieldAlt,
+          title: (language === 'bn' && f.titleBn) || f.title,
+          desc: (language === 'bn' && f.descriptionBn) || f.description,
+        }))
+    : defaultFeatures
 
   const allProducts = useSelector(selectAllProducts)
   const trending = useMemo(() => getTrendingProducts(8, allProducts), [allProducts])

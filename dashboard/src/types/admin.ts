@@ -317,6 +317,20 @@ export interface StoreSettings {
   paymentMethods: PaymentGatewayOption[]
 }
 
+export type ContactMessageStatus = 'new' | 'read' | 'replied' | 'archived'
+
+export interface ContactMessage {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  subject: string
+  message: string
+  status: ContactMessageStatus
+  createdAt: string
+  adminNote?: string
+}
+
 export type SyncMode = 'demo' | 'api'
 
 export interface BackendConfig {

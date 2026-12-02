@@ -4,12 +4,15 @@ import { Link, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import Container from '../components/layout/Container'
 import { selectCartItems, selectCartTotal, clearCart } from '../slices/cartSlice'
-import { addOrder } from '../slices/orderSlice'
+import { placeOrder } from '../slices/orderSlice'
 import { selectUser, selectUserAddresses } from '../slices/authSlice'
-import { decrementStockAfterOrder } from '../slices/productSlice'
+import { decrementStockAfterOrder, fetchProducts } from '../slices/productSlice'
+import { isBackendEnabled } from '../api/backend'
+import { calculateShippingFee } from '../config/site'
 import {
   incrementCouponUsage,
   selectCoupons,
+  selectEnabledPaymentMethods,
   selectSiteSettings,
   validateCouponCode,
 } from '../slices/storeDataSlice'
@@ -36,6 +39,11 @@ const buildInitialForm = (user, addresses) => {
   }
 }
 
+const generateOrderRefs = () => ({
+  orderId: `ORD-${Date.now().toString().slice(-6)}`,
+  trackingNumber: `SF-BD-${Math.floor(100000 + Math.random() * 900000)}`,
+})
+
 const Checkout = () => {
   const { t, language } = useTranslation()
   const navigate = useNavigate()
@@ -47,19 +55,34 @@ const Checkout = () => {
   const addresses = useSelector(selectUserAddresses)
   const coupons = useSelector(selectCoupons)
   const settings = useSelector(selectSiteSettings)
+  const enabledPaymentMethods = useSelector(selectEnabledPaymentMethods)
+  const [submitting, setSubmitting] = useState(false)
 
-  const paymentMethods = [
+  const defaultPaymentMethods = [
     { value: 'cod', label: t('codLabel'), note: t('codNote') },
     { value: 'bkash', label: t('bkashLabel'), note: t('bkashNote') },
     { value: 'nagad', label: t('nagadLabel'), note: t('nagadNote') },
     { value: 'card', label: t('cardLabel'), note: t('cardNote') },
   ]
-
-  const freeThreshold = Number(settings?.freeShippingThreshold ?? 3000)
-  const flatRate = Number(settings?.flatShippingRate ?? 80)
-  const shipping = total >= freeThreshold ? 0 : flatRate
+  // Admin-enabled gateways (Settings → Checkout Payment Gateways); translated labels kept for known ones.
+  const paymentMethods = enabledPaymentMethods
+    ? enabledPaymentMethods.map((m) => {
+        const known = defaultPaymentMethods.find((d) => d.value === m.id)
+        const note = m.accountHint ? `${known && language === 'bn' ? known.note : m.note} (${m.accountHint})` : null
+        return {
+          value: m.id,
+          label: known && language === 'bn' ? known.label : m.name || known?.label,
+          note: note || (known && language === 'bn' ? known.note : m.note || known?.note),
+        }
+      })
+    : defaultPaymentMethods
 
   const [form, setForm] = useState(() => buildInitialForm(user, addresses))
+  const shipping = calculateShippingFee(total, form.city, settings)
+  // Fall back to the first enabled gateway if the selected one was disabled by the admin.
+  const selectedPayment = paymentMethods.some((m) => m.value === form.payment)
+    ? form.payment
+    : paymentMethods[0]?.value || form.payment
   const [errors, setErrors] = useState({})
   const [couponInput, setCouponInput] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState(null)
@@ -159,14 +182,18 @@ const Checkout = () => {
     return Object.keys(next).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (submitting) return
+    if (paymentMethods.length === 0) {
+      toast.error(t('errFixFields'))
+      return
+    }
     if (!validate()) {
       toast.error(t('errFixFields'))
       return
     }
-    const orderId = `ORD-${Date.now().toString().slice(-6)}`
-    const trackingNumber = `SF-BD-${Math.floor(100000 + Math.random() * 900000)}`
+    const { orderId, trackingNumber } = generateOrderRefs()
     const order = {
       id: orderId,
       userId: user?.id || null,
@@ -182,9 +209,9 @@ const Checkout = () => {
       couponCode: appliedCoupon?.code || '',
       shippingFee: shipping,
       total: grandTotal,
-      payment: form.payment,
-      paymentStatus: form.payment === 'cod' ? 'Pending' : 'Paid',
-      shipping: form,
+      payment: selectedPayment,
+      paymentStatus: selectedPayment === 'cod' ? 'Pending' : 'Paid',
+      shipping: { ...form, payment: selectedPayment },
       timeline: [
         {
           status: 'Pending',
@@ -194,18 +221,27 @@ const Checkout = () => {
       ],
     }
 
-    dispatch(addOrder(order))
+    setSubmitting(true)
+    const result = await dispatch(placeOrder(order))
+    setSubmitting(false)
+    if (placeOrder.rejected.match(result)) {
+      toast.error(result.payload || t('errFixFields'))
+      return
+    }
+    const savedOrder = result.payload || order
+
     dispatch(decrementStockAfterOrder(items))
     if (appliedCoupon?.code) {
       dispatch(incrementCouponUsage(appliedCoupon.code))
     }
+    if (isBackendEnabled()) dispatch(fetchProducts())
     dispatch(clearCart())
     toast.success(t('orderPlacedSuccess'))
 
     if (user?.role === 'customer') {
-      navigate(`/account/orders/${order.id}`)
+      navigate(`/account/orders/${savedOrder.id}`)
     } else {
-      setPlacedGuestOrder(order)
+      setPlacedGuestOrder(savedOrder)
     }
   }
 
@@ -273,14 +309,14 @@ const Checkout = () => {
               <label
                 key={method.value}
                 className={`flex items-start gap-3 border rounded-xl p-3.5 cursor-pointer transition-colors ${
-                  form.payment === method.value ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
+                  selectedPayment === method.value ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
                 <input
                   type="radio"
                   name="payment"
                   value={method.value}
-                  checked={form.payment === method.value}
+                  checked={selectedPayment === method.value}
                   onChange={handleChange}
                   className="mt-1 accent-primary"
                 />

@@ -17,17 +17,17 @@ import { selectSiteSettings } from '../slices/storeDataSlice'
 import { useTranslation } from '../hooks/useTranslation'
 import { getLocalizedCategoryName, PAYMENT_METHOD_BN } from '../data/siteTranslationsBn'
 
-const socials = [
-  { href: "https://www.facebook.com/fungearbd.official", icon: FaFacebookF, label: 'Facebook' },
-  { href: site.social.instagram, icon: FaInstagram, label: 'Instagram' },
-  { href: site.social.youtube, icon: FaYoutube, label: 'YouTube' },
-  { href: site.social.tiktok, icon: FaTiktok, label: 'TikTok' },
-]
 
 const Footer = () => {
   const dynamicCategories = useSelector(selectProductCategories)
   const settings = useSelector(selectSiteSettings)
   const { t, language } = useTranslation()
+  const socials = [
+    { href: site.social.facebook, icon: FaFacebookF, label: 'Facebook' },
+    { href: site.social.instagram, icon: FaInstagram, label: 'Instagram' },
+    { href: site.social.youtube, icon: FaYoutube, label: 'YouTube' },
+    { href: site.social.tiktok, icon: FaTiktok, label: 'TikTok' },
+  ].filter((s) => s.href)
   const displayCategories = dynamicCategories?.length > 0 ? dynamicCategories : fallbackCategories
   const contactPhone = settings?.contactPhone || site.contact.phone
   const contactEmail = settings?.contactEmail || site.contact.email

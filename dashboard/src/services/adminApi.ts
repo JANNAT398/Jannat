@@ -19,6 +19,8 @@ import {
 } from './seedData'
 import type {
   BlogPost,
+  ContactMessage,
+  ContactMessageStatus,
   Category,
   Coupon,
   Customer,
@@ -102,6 +104,7 @@ export function bootstrapAllStoreData() {
   const faqs = readStorage<FaqItem[]>(STORAGE_KEYS.FAQS, DEFAULT_FAQS)
   const pages = readStorage<StaticPagesConfig>(STORAGE_KEYS.PAGES, DEFAULT_PAGES)
   const customers = readStorage<Customer[]>(STORAGE_KEYS.USERS, DEFAULT_CUSTOMERS)
+  const messages = readStorage<ContactMessage[]>(STORAGE_KEYS.CONTACT_MESSAGES, [])
   const storedSettings = readStorage<Partial<StoreSettings>>(STORAGE_KEYS.SETTINGS, {})
   const settings: StoreSettings = {
     ...DEFAULT_SETTINGS,
@@ -128,9 +131,12 @@ export function bootstrapAllStoreData() {
     faqs,
     pages,
     customers,
+    messages,
     settings,
   }
 }
+
+export type StoreSnapshot = ReturnType<typeof bootstrapAllStoreData>
 
 export const adminApi = {
   // --- Orders --------------------------------------------------------------
@@ -451,6 +457,36 @@ export const adminApi = {
       localHandler: () => {
         const next = currentCustomers.map((c) => (c.id === id ? { ...c, status } : c))
         writeStorage(STORAGE_KEYS.USERS, next)
+        return next
+      },
+    })
+  },
+
+  // --- Contact Messages ----------------------------------------------------
+  async updateMessage(
+    id: string,
+    patch: { status?: ContactMessageStatus; adminNote?: string },
+    currentMessages: ContactMessage[]
+  ): Promise<ContactMessage[]> {
+    return dispatchAdminRequest({
+      method: 'PATCH',
+      endpoint: `/admin/messages/${encodeURIComponent(id)}`,
+      payload: patch,
+      localHandler: () => {
+        const next = currentMessages.map((m) => (m.id === id ? { ...m, ...patch } : m))
+        writeStorage(STORAGE_KEYS.CONTACT_MESSAGES, next)
+        return next
+      },
+    })
+  },
+
+  async deleteMessage(id: string, currentMessages: ContactMessage[]): Promise<ContactMessage[]> {
+    return dispatchAdminRequest({
+      method: 'DELETE',
+      endpoint: `/admin/messages/${encodeURIComponent(id)}`,
+      localHandler: () => {
+        const next = currentMessages.filter((m) => m.id !== id)
+        writeStorage(STORAGE_KEYS.CONTACT_MESSAGES, next)
         return next
       },
     })

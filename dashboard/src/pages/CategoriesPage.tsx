@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Plus, Edit3, Trash2, X, Save } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
+import { useSyncedDraft } from '../hooks/useSyncedDraft'
+import { ImageUploadButton } from '../components/common/ImageUploadButton'
 import { slugify } from '../utils/format'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
 import type { Category, FeaturedCollection } from '../types/admin'
@@ -10,7 +12,7 @@ export const CategoriesPage: React.FC = () => {
   const [tab, setTab] = useState<'categories' | 'collections'>('categories')
 
   const [editingCat, setEditingCat] = useState<{ cat: Category; isNew: boolean } | null>(null)
-  const [collectionDrafts, setCollectionDrafts] = useState<FeaturedCollection[]>(collections)
+  const [collectionDrafts, setCollectionDrafts] = useSyncedDraft<FeaturedCollection[]>(collections)
   const [saving, setSaving] = useState(false)
 
   const openNewCat = () => {
@@ -237,7 +239,16 @@ export const CategoriesPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="label-field">Cover Image URL</label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="label-field !mb-0">Cover Image URL</label>
+                    <ImageUploadButton
+                      onUploaded={(url) =>
+                        setCollectionDrafts((prev) =>
+                          prev.map((item) => (item.id === col.id ? { ...item, image: url } : item))
+                        )
+                      }
+                    />
+                  </div>
                   <input
                     value={col.image}
                     onChange={(e) =>
@@ -314,7 +325,14 @@ export const CategoriesPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="label-field">Icon / Thumbnail Image URL</label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="label-field !mb-0">Icon / Thumbnail Image URL</label>
+                  <ImageUploadButton
+                    onUploaded={(url) =>
+                      setEditingCat((prev) => (prev ? { ...prev, cat: { ...prev.cat, image: url } } : prev))
+                    }
+                  />
+                </div>
                 <input
                   value={editingCat.cat.image}
                   onChange={(e) =>

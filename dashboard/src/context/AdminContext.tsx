@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { adminApi, bootstrapAllStoreData } from '../services/adminApi'
+import { adminApi, bootstrapAllStoreData, type StoreSnapshot } from '../services/adminApi'
 import {
+  STORAGE_KEYS,
   clearStoredApiLogs,
+  fetchAdminBootstrap,
   getBackendConfig,
   getStoredApiLogs,
   saveBackendConfig,
@@ -12,6 +14,8 @@ import type {
   BackendConfig,
   BlogPost,
   Category,
+  ContactMessage,
+  ContactMessageStatus,
   Coupon,
   Customer,
   FaqItem,
@@ -68,7 +72,11 @@ interface AdminContextValue {
   faqs: FaqItem[]
   pages: StaticPagesConfig
   customers: Customer[]
+  messages: ContactMessage[]
   settings: StoreSettings
+  lastSyncedAt: string | null
+  syncing: boolean
+  refreshData: () => Promise<void>
   backendConfig: BackendConfig
   apiLogs: ApiLogEntry[]
   inspectorOpen: boolean
@@ -103,6 +111,8 @@ interface AdminContextValue {
   saveFaqs: (faqs: FaqItem[]) => Promise<void>
   savePages: (pages: StaticPagesConfig, sectionKey: keyof StaticPagesConfig) => Promise<void>
   updateCustomerStatus: (id: string, status: 'active' | 'blocked') => Promise<void>
+  updateMessage: (id: string, patch: { status?: ContactMessageStatus; adminNote?: string }) => Promise<void>
+  deleteMessage: (id: string) => Promise<void>
   saveSettings: (settings: StoreSettings) => Promise<void>
   updateBackendConfig: (config: BackendConfig) => void
   clearLogs: () => void
@@ -129,7 +139,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [faqs, setFaqs] = useState<FaqItem[]>(initial.faqs)
   const [pages, setPages] = useState<StaticPagesConfig>(initial.pages)
   const [customers, setCustomers] = useState<Customer[]>(initial.customers)
+  const [messages, setMessages] = useState<ContactMessage[]>(initial.messages)
   const [settings, setSettings] = useState<StoreSettings>(initial.settings)
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
+  const [syncing, setSyncing] = useState(false)
 
   const [backendConfig, setBackendConfig] = useState<BackendConfig>(() => getBackendConfig())
   const [apiLogs, setApiLogs] = useState<ApiLogEntry[]>(() => getStoredApiLogs())
@@ -141,6 +154,69 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setApiLogs((prev) => [entry, ...prev].slice(0, 60))
     })
   }, [])
+
+  const applySnapshot = useCallback((data: Partial<StoreSnapshot>) => {
+    if (data.orders) setOrders(data.orders)
+    if (data.products) setProducts(data.products)
+    if (data.categories) setCategories(data.categories)
+    if (data.collections) setCollections(data.collections)
+    if (data.banners) setBanners(data.banners)
+    if (data.promoBanner) setPromoBanner(data.promoBanner)
+    if (data.trustFeatures) setTrustFeatures(data.trustFeatures)
+    if (data.testimonials) setTestimonials(data.testimonials)
+    if (data.coupons) setCoupons(data.coupons)
+    if (data.reviews) setReviews(data.reviews)
+    if (data.questions) setQuestions(data.questions)
+    if (data.blogs) setBlogs(data.blogs)
+    if (data.faqs) setFaqs(data.faqs)
+    if (data.pages) setPages(data.pages)
+    if (data.customers) setCustomers(data.customers)
+    if (data.messages) setMessages(data.messages)
+    if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }))
+  }, [])
+
+  const refreshData = useCallback(async () => {
+    if (backendConfig.mode !== 'api') {
+      applySnapshot(bootstrapAllStoreData())
+      setLastSyncedAt(new Date().toISOString())
+      return
+    }
+    setSyncing(true)
+    try {
+      applySnapshot(await fetchAdminBootstrap<Partial<StoreSnapshot>>())
+      setLastSyncedAt(new Date().toISOString())
+    } finally {
+      setSyncing(false)
+    }
+  }, [applySnapshot, backendConfig.mode])
+
+  // Live backend: load server data on start and poll for new orders, messages and reviews.
+  useEffect(() => {
+    if (backendConfig.mode !== 'api') return
+    let cancelled = false
+    const load = () => {
+      refreshData().catch((err) => {
+        if (!cancelled) console.warn('Backend sync failed:', err)
+      })
+    }
+    load()
+    const timer = window.setInterval(load, 30000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [backendConfig.mode, backendConfig.apiBaseUrl, backendConfig.authToken, refreshData])
+
+  // Local demo mode: pick up storefront writes made in another tab on the same origin.
+  useEffect(() => {
+    if (backendConfig.mode === 'api') return
+    const watched = new Set<string>(Object.values(STORAGE_KEYS))
+    const onStorage = (e: StorageEvent) => {
+      if (e.key && watched.has(e.key)) applySnapshot(bootstrapAllStoreData())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [applySnapshot, backendConfig.mode])
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id))
@@ -219,7 +295,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     faqs,
     pages,
     customers,
+    messages,
     settings,
+    lastSyncedAt,
+    syncing,
+    refreshData,
     backendConfig,
     apiLogs,
     inspectorOpen,
@@ -328,6 +408,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
       if (next) setCustomers(next)
     },
+    updateMessage: async (id, patch) => {
+      const next = await runAction(() => adminApi.updateMessage(id, patch, messages), 'Message updated')
+      if (next) setMessages(next)
+    },
+    deleteMessage: async (id) => {
+      const next = await runAction(() => adminApi.deleteMessage(id, messages), 'Message deleted')
+      if (next) setMessages(next)
+    },
     saveSettings: async (nextSettings) => {
       const next = await runAction(() => adminApi.saveSettings(nextSettings), 'Store settings saved')
       if (next) setSettings(next)
@@ -363,6 +451,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setFaqs(fresh.faqs)
       setPages(fresh.pages)
       setCustomers(fresh.customers)
+      setMessages(fresh.messages)
       setSettings(fresh.settings)
       setApiLogs([])
       notify('info', 'Demo data restored', 'All storefront entities reset to defaults.')

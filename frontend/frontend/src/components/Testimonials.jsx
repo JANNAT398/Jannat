@@ -1,4 +1,6 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectTestimonials } from '../slices/storeDataSlice'
 import { useTranslation } from '../hooks/useTranslation'
 import Container from '../components/layout/Container'
 import SectionHeader from './home/SectionHeader'
@@ -38,7 +40,18 @@ const testimonials = [
 
 const Testimonials = () => {
   const { t, language } = useTranslation()
-  const items = language === 'bn' ? TESTIMONIALS_BN : testimonials
+  const cmsTestimonials = useSelector(selectTestimonials)
+  const items = Array.isArray(cmsTestimonials)
+    ? cmsTestimonials
+        .filter((item) => item.active !== false)
+        .map((item) => {
+          if (language !== 'bn') return item
+          const bn = TESTIMONIALS_BN.find((b) => b.initials === item.initials)
+          return { ...item, text: item.textBn || item.text, name: bn?.name || item.name, role: bn?.role || item.role }
+        })
+    : language === 'bn'
+    ? TESTIMONIALS_BN
+    : testimonials
 
   const slider = {
     spaceBetween: 24,
@@ -71,11 +84,11 @@ const Testimonials = () => {
 
         <Swiper {...slider}>
           {items.map((item) => (
-            <SwiperSlide key={item.initials} className="h-auto">
+            <SwiperSlide key={item.id || item.initials} className="h-auto">
               <div className="bg-white rounded-xl p-6 h-full flex flex-col border border-gray-100">
                 <BiSolidQuoteAltRight className="text-3xl text-accent" />
                 <div className="flex text-amber-400 gap-0.5 mt-4">
-                  {[...Array(5)].map((_, i) => <FaStar key={i} size={13} />)}
+                  {[...Array(Math.min(5, Math.max(1, Number(item.rating) || 5)))].map((_, i) => <FaStar key={i} size={13} />)}
                 </div>
                 <p className="font-pop text-sm text-gray-600 leading-relaxed my-4 flex-1">“{item.text}”</p>
                 <div className="flex items-center gap-3 pt-4 border-t border-gray-100">

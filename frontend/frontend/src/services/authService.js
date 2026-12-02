@@ -1,3 +1,4 @@
+import { backendRequest, isBackendEnabled } from '../api/backend'
 import { ensureSeededStorage, hashPassword, readStorage, removeStorage, STORAGE_KEYS, writeStorage } from './storageService'
 
 /**
@@ -109,4 +110,47 @@ export const requireRole = (user, allowedRoles = ['customer']) => {
   if (user.status === 'blocked') throw new Error('Account suspended')
   if (!allowedRoles.includes(user.role)) throw new Error('Forbidden: insufficient permissions')
   return true
+}
+
+const backendFailure = (err, fallbackKey) => ({
+  success: false,
+  errorKey: err?.errorKey || (err?.status ? fallbackKey : undefined),
+  error: err?.message || 'Request failed',
+})
+
+/** Sign in via the backend when configured, otherwise with the local account store. */
+export const loginCustomer = async ({ email, password }) => {
+  if (!isBackendEnabled()) return authenticateUser({ email, password })
+  try {
+    const res = await backendRequest('/auth/login', { method: 'POST', body: { email, password } })
+    return { success: true, user: res.user, token: res.token }
+  } catch (err) {
+    return backendFailure(err, 'authInvalidCredentials')
+  }
+}
+
+export const registerCustomer = async (data) => {
+  if (!isBackendEnabled()) return registerCustomerAccount(data)
+  try {
+    const res = await backendRequest('/auth/register', { method: 'POST', body: data })
+    return { success: true, user: res.user, token: res.token }
+  } catch (err) {
+    return backendFailure(err)
+  }
+}
+
+export const changeCustomerPassword = async (data) => {
+  if (!isBackendEnabled()) return verifyAndChangePassword(data)
+  try {
+    await backendRequest('/auth/change-password', { method: 'POST', body: data })
+    return { success: true }
+  } catch (err) {
+    return backendFailure(err)
+  }
+}
+
+/** Pushes profile & address changes to the backend so the admin sees them. */
+export const syncCustomerProfile = async (user, previousEmail) => {
+  if (!isBackendEnabled() || !user) return null
+  return backendRequest('/account/profile', { method: 'PUT', body: { ...user, previousEmail } })
 }

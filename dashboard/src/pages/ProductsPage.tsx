@@ -10,6 +10,7 @@ import {
   Minus,
 } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
+import { ImageUploadButton } from '../components/common/ImageUploadButton'
 import { formatBDT } from '../utils/format'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
 import type { Product } from '../types/admin'
@@ -471,7 +472,10 @@ export const ProductsPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="label-field">Primary Image URL</label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="label-field !mb-0">Primary Image URL</label>
+                    <ImageUploadButton onUploaded={(url) => setEditingProduct((prev) => (prev ? { ...prev, image: url } : prev))} />
+                  </div>
                   <input
                     value={editingProduct.image}
                     onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
@@ -510,7 +514,14 @@ export const ProductsPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="label-field">Gallery Image URLs (one per line)</label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="label-field !mb-0">Gallery Image URLs (one per line)</label>
+                    <ImageUploadButton
+                      multiple
+                      label="Add images"
+                      onUploaded={(url) => setGalleryText((prev) => (prev.trim() ? `${prev.trim()}\n${url}` : url))}
+                    />
+                  </div>
                   <textarea
                     rows={3}
                     value={galleryText}

@@ -1,17 +1,21 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectBlogs } from '../slices/storeDataSlice'
 import { Link, useParams, Navigate } from 'react-router'
 import Container from '../components/layout/Container'
 import { useSEO } from '../hooks/useSEO'
 import { useTranslation } from '../hooks/useTranslation'
 import { BLOGS_BN } from '../data/siteTranslationsBn'
 import { FaCalendarAlt, FaCommentAlt, FaUser, FaRegClock, FaArrowLeft, FaWhatsapp } from 'react-icons/fa'
-import { getBlogById, blogs } from '../data/blogs'
+import { blogs as defaultBlogs } from '../data/blogs'
 import { whatsappLink } from '../config/site'
 
 const SingleBlog = () => {
   const { id } = useParams()
   const { t, language } = useTranslation()
-  const rawBlog = getBlogById(id)
+  const cmsBlogs = useSelector(selectBlogs)
+  const blogs = Array.isArray(cmsBlogs) ? cmsBlogs.filter((b) => b.published !== false) : defaultBlogs
+  const rawBlog = blogs.find((b) => String(b.id) === String(id))
   const bn = rawBlog && language === 'bn' ? BLOGS_BN[rawBlog.id] : null
   const blog = rawBlog ? (bn ? { ...rawBlog, ...bn } : rawBlog) : null
 
@@ -23,7 +27,7 @@ const SingleBlog = () => {
 
   if (!blog) return <Navigate to="/blog" replace />
 
-  const paragraphs = blog.content.split('\n\n')
+  const paragraphs = String(blog.content || '').split('\n\n')
   const others = blogs
     .filter((b) => b.id !== blog.id)
     .slice(0, 3)

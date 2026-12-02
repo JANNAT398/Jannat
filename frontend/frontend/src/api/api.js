@@ -8,6 +8,8 @@
  * ============================================================================
  */
 
+import { fetchStoreSnapshot, getCachedStoreSnapshot, isBackendEnabled } from './backend'
+
 export const DUMMY_API_BASE = 'https://dummyjson.com'
 
 // limit=0 tells DummyJSON to return ALL available products (not just 30 or 100)
@@ -420,6 +422,10 @@ const setCachedApiProducts = (products) => {
 }
 
 export const getBootstrapProducts = () => {
+  const backendCache = getCachedStoreSnapshot()
+  if (backendCache?.products?.length > 0) {
+    return backendCache.products
+  }
   const cached = getCachedApiProducts()
   if (cached?.products?.length > 0) {
     return cached.products
@@ -444,6 +450,32 @@ const fetchWithTimeout = async (url, timeoutMs = API_TIMEOUT_MS) => {
  * Uses localStorage cache (30 min TTL) so Vercel/browser loads are instant.
  */
 export const fetchProductsFromApi = async ({ forceRefresh = false } = {}) => {
+  if (isBackendEnabled()) {
+    try {
+      const snapshot = await fetchStoreSnapshot()
+      return {
+        success: true,
+        fromBackend: true,
+        products: snapshot.products || [],
+        categories: snapshot.categories || [],
+        snapshot,
+      }
+    } catch (error) {
+      const cachedSnapshot = getCachedStoreSnapshot()
+      if (cachedSnapshot?.products?.length > 0) {
+        return {
+          success: true,
+          fromBackend: true,
+          fromCache: true,
+          products: cachedSnapshot.products,
+          categories: cachedSnapshot.categories || [],
+          snapshot: cachedSnapshot,
+        }
+      }
+      console.warn('Backend unavailable, falling back to catalogue API:', error.message)
+    }
+  }
+
   if (!forceRefresh) {
     const cached = getCachedApiProducts()
     if (cached && Date.now() - (cached.updatedAt || 0) < API_CACHE_TTL_MS) {

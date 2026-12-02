@@ -1,14 +1,22 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectCollections } from '../../slices/storeDataSlice'
 import { Link } from 'react-router'
 import Container from '../layout/Container'
 import SectionHeader from './SectionHeader'
-import { collections } from '../../data/products'
+import { collections as defaultCollections } from '../../data/products'
 import { FaArrowRight } from 'react-icons/fa'
 import { useTranslation } from '../../hooks/useTranslation'
 import { COLLECTIONS_BN } from '../../data/siteTranslationsBn'
 
 const FeaturedCollections = () => {
   const { t, language } = useTranslation()
+  const cmsCollections = useSelector(selectCollections)
+  const collections = Array.isArray(cmsCollections)
+    ? cmsCollections.filter((c) => c.active !== false)
+    : defaultCollections
+
+  if (collections.length === 0) return null
 
   return (
     <Container className="py-10 sm:py-14">
@@ -23,11 +31,11 @@ const FeaturedCollections = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {collections.map((c) => {
           const bn = language === 'bn' ? COLLECTIONS_BN[c.slug] : null
-          const title = bn?.title || c.title
-          const subtitle = bn?.subtitle || c.subtitle
+          const title = (language === 'bn' && c.titleBn) || bn?.title || c.title
+          const subtitle = (language === 'bn' && c.subtitleBn) || bn?.subtitle || c.subtitle
           return (
             <Link
-              key={c.slug}
+              key={c.id || c.slug}
               to={`/shop?category=${c.slug}`}
               className="group relative rounded-2xl overflow-hidden h-64 sm:h-72 border border-gray-200"
             >
