@@ -371,7 +371,7 @@ export const translations = {
     visitOurOffice: 'Visit Our Office',
     callUs: 'Call Us',
     businessHours: 'Business Hours',
-    contactAddressVal: 'Level 4, Rahman Plaza, Dhanmondi 27, Dhaka 1209, Bangladesh',
+    contactAddressVal: 'KA-195/1 Amtola mur, Khilkhet, Dhaka',
     contactHoursVal: 'Saturday – Thursday, 10:00 AM – 8:00 PM',
     sendUsMessage: 'Send Us a Message',
     subject: 'Subject',

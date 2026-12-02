@@ -74,12 +74,15 @@ export const ensureSeededStorage = () => {
   if (existingSettings) {
     const needsPhoneSync = existingSettings.contactPhone === '+880 1700-000000'
     const needsEmailSync = existingSettings.contactEmail === 'support@fungearbd.com'
+    const needsAddressSync =
+      existingSettings.contactAddress === 'Level 4, Rahman Plaza, Dhanmondi 27, Dhaka 1209, Bangladesh'
     const needsWhatsappSync = existingSettings.whatsappNumber === '8801700000000'
-    if (needsPhoneSync || needsEmailSync || needsWhatsappSync) {
+    if (needsPhoneSync || needsEmailSync || needsAddressSync || needsWhatsappSync) {
       writeStorage(KEYS.SETTINGS, {
         ...existingSettings,
         ...(needsPhoneSync ? { contactPhone: site.contact.phone } : {}),
         ...(needsEmailSync ? { contactEmail: site.contact.email } : {}),
+        ...(needsAddressSync ? { contactAddress: site.contact.address } : {}),
         ...(needsWhatsappSync ? { whatsappNumber: site.whatsapp.number } : {}),
       })
     }

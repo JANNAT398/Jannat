@@ -21,7 +21,7 @@ export const site = {
     phone: env.VITE_CONTACT_PHONE || '01607084793',
     phoneHref: 'tel:+8801607084793',
     email: env.VITE_CONTACT_EMAIL || 'fungearbd@gmail.com',
-    address: 'Level 4, Rahman Plaza, Dhanmondi 27, Dhaka 1209, Bangladesh',
+    address: 'KA-195/1 Amtola mur, Khilkhet, Dhaka',
     hours: 'Saturday – Thursday, 10:00 AM – 8:00 PM',
   },
 

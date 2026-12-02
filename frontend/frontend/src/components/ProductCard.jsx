@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { useDispatch, useSelector } from 'react-redux'
-import { FaStar, FaHeart, FaRegHeart, FaEye, FaShoppingBag } from 'react-icons/fa'
+import { FaHeart, FaRegHeart, FaEye, FaShoppingBag } from 'react-icons/fa'
 import { addToCart } from '../slices/cartSlice'
 import { toggleWishlist, selectIsInWishlist } from '../slices/wishlistSlice'
 import { toast } from 'react-toastify'
@@ -112,18 +112,6 @@ const ProductCard = ({ product, onQuickView }) => {
             {productName}
           </h3>
         </Link>
-
-        <div className="flex items-center gap-1.5 text-amber-400 mb-2">
-          {[...Array(5)].map((_, i) => (
-            <FaStar
-              key={i}
-              size={11}
-              fill={i < Math.round(product.rating || 0) ? 'currentColor' : 'none'}
-              className={i < Math.round(product.rating || 0) ? 'text-amber-400' : 'text-gray-300'}
-            />
-          ))}
-          <span className="font-pop text-[11px] text-gray-400">({product.ratingCount || 0})</span>
-        </div>
       </div>
 
       <div className="flex flex-col gap-2 mt-2">

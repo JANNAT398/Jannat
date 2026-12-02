@@ -357,7 +357,7 @@ const uiTranslationsBn = {
   visitOurOffice: 'আমাদের অফিস',
   callUs: 'কল করুন',
   businessHours: 'কার্যসময়',
-  contactAddressVal: 'লেভেল ৪, রহমান প্লাজা, ধানমন্ডি ২৭, ঢাকা ১২০৯, বাংলাদেশ',
+  contactAddressVal: 'ক-১৯৫/১ আমতলা মোড়, খিলক্ষেত, ঢাকা',
   contactHoursVal: 'শনিবার – বৃহস্পতিবার, সকাল ১০:০০ – রাত ৮:০০',
   sendUsMessage: 'আমাদের বার্তা পাঠান',
   subject: 'বিষয়',
