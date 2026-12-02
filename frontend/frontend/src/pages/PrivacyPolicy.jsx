@@ -1,4 +1,6 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectStaticPages } from '../slices/storeDataSlice'
 import LegalPolicy from '../components/LegalPolicy'
 import { site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
@@ -80,12 +82,14 @@ const sections = [
 
 const PrivacyPolicy = () => {
   const { t, language } = useTranslation()
+  const cms = useSelector(selectStaticPages)?.privacyPolicy
+  const cmsSections = Array.isArray(cms?.sections) && cms.sections.length > 0 ? cms.sections : null
   return (
     <LegalPolicy
       title={t('privacyPolicyTitle')}
-      updated={language === 'bn' ? t('policyUpdatedDate') : UPDATED}
-      intro={t('privacyPolicyIntro')}
-      sections={language === 'bn' ? PRIVACY_SECTIONS_BN : sections}
+      updated={language === 'bn' ? t('policyUpdatedDate') : cms?.updatedAt || UPDATED}
+      intro={language === 'bn' ? t('privacyPolicyIntro') : cms?.intro || t('privacyPolicyIntro')}
+      sections={language === 'bn' ? PRIVACY_SECTIONS_BN : cmsSections || sections}
     />
   )
 }

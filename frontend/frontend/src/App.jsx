@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router'
 import { useDispatch } from 'react-redux'
 import { fetchProducts } from './slices/productSlice'
+import { isBackendEnabled } from './api/backend'
 import Home from './pages/Home'
 import MainlayOut from './components/MainlayOut'
 import { ProtectedRoute, GuestOnlyRoute } from './components/ProtectedRoute'
@@ -53,6 +54,17 @@ const App = () => {
 
   useEffect(() => {
     dispatch(fetchProducts())
+    if (!isBackendEnabled()) return undefined
+    // Keep admin changes (prices, stock, banners, settings) in sync while the tab is open.
+    const refresh = () => {
+      if (document.visibilityState === 'visible') dispatch(fetchProducts())
+    }
+    const timer = setInterval(refresh, 60000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [dispatch])
 
   return (

@@ -1,4 +1,6 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectStaticPages } from '../slices/storeDataSlice'
 import { Link } from 'react-router'
 import Container from '../components/layout/Container'
 import { site } from '../config/site'
@@ -14,7 +16,11 @@ const imgLogistics = 'https://images.unsplash.com/photo-1586528116311-ad8dd3c831
 const imgCustomer = 'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=800&q=80'
 
 const About = () => {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const about = useSelector(selectStaticPages)?.about
+  // English copy is managed from the dashboard; Bangla keeps the translated defaults.
+  const cms = about && language !== 'bn' ? about : null
+  const tx = (cmsValue, key) => (cms && cmsValue ? cmsValue : t(key))
 
   useSEO({
     title: t('aboutUs'),
@@ -22,12 +28,23 @@ const About = () => {
       'Learn about FunGearBD  a Bangladeshi online store bringing genuine gadgets, gaming gear and everyday tech to your doorstep with fast delivery and easy returns.',
   })
 
-  const stats = [
+  const statIcons = [FaTruck, FaHeart, FaShieldAlt, FaUndoAlt]
+  const defaultStats = [
     { icon: FaTruck, value: '50K+', label: t('statOrders') },
     { icon: FaHeart, value: '30K+', label: t('statCustomers') },
     { icon: FaShieldAlt, value: '100%', label: t('statGenuine') },
     { icon: FaUndoAlt, value: '7 Days', label: t('statReturns') },
   ]
+  const stats = Array.isArray(about?.stats) && about.stats.length > 0
+    ? about.stats.map((s, i) => ({
+        icon: statIcons[i % statIcons.length],
+        value: s.value,
+        label: cms ? s.label : defaultStats[i]?.label || s.label,
+      }))
+    : defaultStats
+  const whyPoints = cms && Array.isArray(cms.whyPoints) && cms.whyPoints.length > 0
+    ? cms.whyPoints
+    : [t('whyPoint1'), t('whyPoint2'), t('whyPoint3'), t('whyPoint4'), t('whyPoint5')]
 
   const values = [
     { icon: FaShieldAlt, title: t('valGenuineTitle'), text: t('valGenuineText') },
@@ -43,16 +60,16 @@ const About = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
             <span className="inline-block bg-accent/20 text-accent-dark text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full font-pop mb-4">
-              {t('aboutBadge')}
+              {tx(cms?.badge, 'aboutBadge')}
             </span>
             <h1 className="font-pop text-3xl sm:text-4xl font-bold text-primary leading-tight mb-5">
-              {t('aboutHeroTitle')}
+              {tx(cms?.heroTitle, 'aboutHeroTitle')}
             </h1>
             <p className="font-pop text-gray-600 leading-relaxed mb-4">
-              {t('aboutHeroP1')}
+              {tx(cms?.heroParagraph1, 'aboutHeroP1')}
             </p>
             <p className="font-pop text-gray-600 leading-relaxed mb-8">
-              {t('aboutHeroP2')}
+              {tx(cms?.heroParagraph2, 'aboutHeroP2')}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/shop" className="btn-primary px-7 py-3 text-sm">{t('shopNow')}</Link>
@@ -60,7 +77,7 @@ const About = () => {
             </div>
           </div>
           <img
-            src={imgStore}
+            src={about?.heroImage || imgStore}
             alt={`${site.name} store`}
             className="rounded-2xl w-full h-72 sm:h-96 object-cover shadow-lg"
           />
@@ -88,17 +105,17 @@ const About = () => {
       <Container className="py-14 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <img
-            src={imgLogistics}
+            src={about?.storyImage || imgLogistics}
             alt={t('ourStory')}
             className="rounded-2xl w-full h-72 sm:h-80 object-cover"
           />
           <div>
-            <h2 className="font-pop text-2xl sm:text-3xl font-bold mb-4">{t('ourStory')}</h2>
+            <h2 className="font-pop text-2xl sm:text-3xl font-bold mb-4">{tx(cms?.storyTitle, 'ourStory')}</h2>
             <p className="font-pop text-gray-600 leading-relaxed mb-4">
-              {t('storyP1')}
+              {tx(cms?.storyParagraph1, 'storyP1')}
             </p>
             <p className="font-pop text-gray-600 leading-relaxed">
-              {t('storyP2')}
+              {tx(cms?.storyParagraph2, 'storyP2')}
             </p>
           </div>
         </div>
@@ -114,7 +131,7 @@ const About = () => {
               </span>
               <h3 className="font-pop text-xl font-bold mb-3">{t('ourMission')}</h3>
               <p className="font-pop text-gray-600 leading-relaxed text-sm">
-                {t('missionDesc')}
+                {tx(cms?.mission, 'missionDesc')}
               </p>
             </div>
             <div className="bg-white rounded-2xl p-8 border border-gray-100">
@@ -123,7 +140,7 @@ const About = () => {
               </span>
               <h3 className="font-pop text-xl font-bold mb-3">{t('ourVision')}</h3>
               <p className="font-pop text-gray-600 leading-relaxed text-sm">
-                {t('visionDesc')}
+                {tx(cms?.vision, 'visionDesc')}
               </p>
             </div>
           </div>
@@ -158,13 +175,7 @@ const About = () => {
                 {t('whyChooseUs')}
               </h2>
               <ul className="space-y-3">
-                {[
-                  t('whyPoint1'),
-                  t('whyPoint2'),
-                  t('whyPoint3'),
-                  t('whyPoint4'),
-                  t('whyPoint5'),
-                ].map((point) => (
+                {whyPoints.map((point) => (
                   <li key={point} className="flex items-start gap-3 text-white/85 font-pop text-sm">
                     <FaCheckCircle className="text-accent mt-0.5 shrink-0" size={15} />
                     {point}

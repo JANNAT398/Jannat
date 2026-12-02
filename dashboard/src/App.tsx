@@ -11,6 +11,8 @@ import { ReviewsQnaPage } from './pages/ReviewsQnaPage'
 import { ContentPage } from './pages/ContentPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { MessagesPage } from './pages/MessagesPage'
+import { ReportsPage } from './pages/ReportsPage'
 
 export function App() {
   return (
@@ -27,6 +29,8 @@ export function App() {
             <Route path="/reviews" element={<ReviewsQnaPage />} />
             <Route path="/content" element={<ContentPage />} />
             <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/messages" element={<MessagesPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

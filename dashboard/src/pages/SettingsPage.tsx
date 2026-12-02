@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { Save, Server, Download, RotateCcw, Wifi } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
+import { useSyncedDraft } from '../hooks/useSyncedDraft'
 import { testBackendConnection } from '../services/apiClient'
 import type { BackendConfig, StoreSettings } from '../types/admin'
 
 type SettingsTab = 'general' | 'contact' | 'shipping' | 'api'
 
 const BACKEND_ENDPOINTS = [
+  { method: 'GET', path: '/admin/bootstrap', purpose: 'Load all orders, catalog, content, customers, messages & settings (polled every 30s)' },
   { method: 'PATCH', path: '/admin/orders/:id', purpose: 'Update order status, paymentStatus, trackingNumber, timeline note' },
   { method: 'POST', path: '/admin/products', purpose: 'Create a new product in catalog' },
   { method: 'PATCH', path: '/admin/products/:id', purpose: 'Update product price, stock, details, sale flag' },
@@ -25,6 +27,8 @@ const BACKEND_ENDPOINTS = [
   { method: 'PUT', path: '/admin/pages/:slug', purpose: 'Update About Us, Privacy Policy, Terms, Return Policy' },
   { method: 'PATCH', path: '/admin/customers/:id/status', purpose: 'Activate or suspend customer account' },
   { method: 'PUT', path: '/admin/settings', purpose: 'Update brand, contact, social, shipping, and payment settings' },
+  { method: 'PATCH / DELETE', path: '/admin/messages/:id', purpose: 'Update or delete a storefront contact message' },
+  { method: 'POST', path: '/admin/uploads', purpose: 'Upload a product / banner / blog image (returns public URL)' },
 ]
 
 export const SettingsPage: React.FC = () => {
@@ -43,8 +47,8 @@ export const SettingsPage: React.FC = () => {
   } = useAdmin()
 
   const [tab, setTab] = useState<SettingsTab>('general')
-  const [draft, setDraft] = useState<StoreSettings>(settings)
-  const [apiDraft, setApiDraft] = useState<BackendConfig>(backendConfig)
+  const [draft, setDraft] = useSyncedDraft<StoreSettings>(settings)
+  const [apiDraft, setApiDraft] = useSyncedDraft<BackendConfig>(backendConfig)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)

@@ -1,27 +1,33 @@
 import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectSiteSettings, sendContactMessage } from '../slices/storeDataSlice'
 import { useTranslation } from '../hooks/useTranslation'
 import Container from '../components/layout/Container'
 import { useSEO } from '../hooks/useSEO'
-import { site, whatsappLink, mapEmbedUrl } from '../config/site'
+import { site, whatsappLink } from '../config/site'
 import { toast } from 'react-toastify'
 import {
   FaMapMarkerAlt, FaEnvelope, FaPhoneAlt, FaWhatsapp, FaClock,
   FaFacebookF, FaInstagram, FaYoutube, FaTiktok,
 } from 'react-icons/fa'
 
-const socials = [
-  { href: site.social.facebook, icon: FaFacebookF, label: 'Facebook' },
-  { href: site.social.instagram, icon: FaInstagram, label: 'Instagram' },
-  { href: site.social.youtube, icon: FaYoutube, label: 'YouTube' },
-  { href: site.social.tiktok, icon: FaTiktok, label: 'TikTok' },
-]
 
 const INITIAL = { name: '', email: '', subject: '', message: '' }
 
 const Contact = () => {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const settings = useSelector(selectSiteSettings)
   const [form, setForm] = useState(INITIAL)
   const [errors, setErrors] = useState({})
+  const [sending, setSending] = useState(false)
+
+  const socials = [
+    { href: site.social.facebook, icon: FaFacebookF, label: 'Facebook' },
+    { href: site.social.instagram, icon: FaInstagram, label: 'Instagram' },
+    { href: site.social.youtube, icon: FaYoutube, label: 'YouTube' },
+    { href: site.social.tiktok, icon: FaTiktok, label: 'TikTok' },
+  ].filter((s) => s.href)
+  const isBn = language === 'bn'
 
   useSEO({
     title: t('contactUs'),
@@ -30,10 +36,10 @@ const Contact = () => {
   })
 
   const contactCards = [
-    { icon: FaMapMarkerAlt, title: t('visitOurOffice'), value: t('contactAddressVal') },
+    { icon: FaMapMarkerAlt, title: t('visitOurOffice'), value: isBn ? t('contactAddressVal') : settings?.contactAddress || site.contact.address },
     { icon: FaPhoneAlt, title: t('callUs'), value: site.contact.phone, href: site.contact.phoneHref },
     { icon: FaEnvelope, title: t('emailUs'), value: site.contact.email, href: `mailto:${site.contact.email}` },
-    { icon: FaClock, title: t('businessHours'), value: t('contactHoursVal') },
+    { icon: FaClock, title: t('businessHours'), value: isBn ? t('contactHoursVal') : settings?.contactHours || site.contact.hours },
   ]
 
   const handleChange = (e) => {
@@ -54,15 +60,23 @@ const Contact = () => {
     return Object.keys(next).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (sending) return
     if (!validate()) {
       toast.error(t('errFixFields'))
       return
     }
-    // Demo submission — connect this to your backend / email service.
-    toast.success(t('contactSuccess'))
-    setForm(INITIAL)
+    setSending(true)
+    try {
+      await sendContactMessage(form)
+      toast.success(t('contactSuccess'))
+      setForm(INITIAL)
+    } catch (err) {
+      toast.error(err?.message || t('errFixFields'))
+    } finally {
+      setSending(false)
+    }
   }
 
   const fieldClass = (name) => (errors[name] ? 'fromInput !border-red-400' : 'fromInput')
@@ -120,7 +134,7 @@ const Contact = () => {
                 {errors.message && <p className="text-xs text-red-500 mt-1">{errors.message}</p>}
               </div>
               <div className="flex flex-wrap gap-3">
-                <button type="submit" className="btn-primary px-8 py-3 text-sm">{t('sendMessage')}</button>
+                <button type="submit" disabled={sending} className="btn-primary px-8 py-3 text-sm disabled:opacity-60">{t('sendMessage')}</button>
                 <a
                   href={whatsappLink()}
                   target="_blank"
@@ -157,7 +171,7 @@ const Contact = () => {
             <div className="rounded-2xl overflow-hidden border border-gray-100 h-80 lg:h-[420px]">
               <iframe
                 title="FunGearBD location map"
-                src={mapEmbedUrl}
+                src={settings?.mapEmbedUrl || site.mapEmbedUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

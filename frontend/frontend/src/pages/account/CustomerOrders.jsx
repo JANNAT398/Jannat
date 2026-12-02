@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
-import { selectCustomerOrders, cancelCustomerOrder } from '../../slices/orderSlice'
+import { selectCustomerOrders, cancelOrder } from '../../slices/orderSlice'
 import { selectUser } from '../../slices/authSlice'
 import { addToCart } from '../../slices/cartSlice'
 import { useFormatPrice } from '../../hooks/useFormatPrice'
@@ -44,8 +44,12 @@ const CustomerOrders = () => {
     toast.success(t('reorderedToCart', { id: order.id }))
   }
 
-  const handleCancel = (orderId) => {
-    dispatch(cancelCustomerOrder({ id: orderId, userId: user?.id, email: user?.email }))
+  const handleCancel = async (orderId) => {
+    const result = await dispatch(cancelOrder({ id: orderId, userId: user?.id, email: user?.email }))
+    if (cancelOrder.rejected.match(result)) {
+      toast.error(result.payload || t('errFixFields'))
+      return
+    }
     toast.info(t('orderCancelledMsg', { id: orderId }))
   }
 

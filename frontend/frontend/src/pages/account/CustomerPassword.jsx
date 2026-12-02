@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { selectUser } from '../../slices/authSlice'
-import { verifyAndChangePassword } from '../../services/authService'
+import { changeCustomerPassword } from '../../services/authService'
 import { SectionCard } from '../../components/dashboard/DashboardUI'
 import { useTranslation } from '../../hooks/useTranslation'
 import { FaEye, FaKey } from 'react-icons/fa'
@@ -14,7 +14,7 @@ const CustomerPassword = () => {
   const [show, setShow] = useState({ current: false, next: false, confirm: false })
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
       toast.error(t('fillAllPasswordFields'))
@@ -29,7 +29,7 @@ const CustomerPassword = () => {
       return
     }
 
-    const res = verifyAndChangePassword({
+    const res = await changeCustomerPassword({
       userId: user?.id,
       email: user?.email,
       currentPassword: form.currentPassword,

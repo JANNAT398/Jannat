@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import Container from '../../components/layout/Container'
 import { logout, selectUser } from '../../slices/authSlice'
-import { selectCustomerOrders } from '../../slices/orderSlice'
+import { fetchCustomerOrders, selectCustomerOrders } from '../../slices/orderSlice'
 import { selectWishlistCount } from '../../slices/wishlistSlice'
 import { selectCartCount } from '../../slices/cartSlice'
 import { useTranslation } from '../../hooks/useTranslation'
@@ -33,6 +33,16 @@ const CustomerLayout = () => {
   const orders = useSelector(selectCustomerOrders)
   const wishlistCount = useSelector(selectWishlistCount)
   const cartCount = useSelector(selectCartCount)
+
+  const userId = user?.id
+  const userEmail = user?.email
+  useEffect(() => {
+    if (!userId && !userEmail) return undefined
+    const load = () => dispatch(fetchCustomerOrders({ userId, email: userEmail }))
+    load()
+    const timer = setInterval(load, 60000)
+    return () => clearInterval(timer)
+  }, [dispatch, userId, userEmail])
 
   const navItems = [
     { to: '/account', label: t('custOverview'), icon: FaThLarge, end: true },

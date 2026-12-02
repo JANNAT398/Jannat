@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Plus, Edit3, Trash2, X, Save } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
+import { useSyncedDraft } from '../hooks/useSyncedDraft'
+import { ImageUploadButton } from '../components/common/ImageUploadButton'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
 import type { BlogPost, FaqItem, StaticPagesConfig } from '../types/admin'
 
@@ -11,8 +13,8 @@ export const ContentPage: React.FC = () => {
   const [tab, setTab] = useState<ContentTab>('blogs')
 
   const [editingBlog, setEditingBlog] = useState<{ post: BlogPost; isNew: boolean } | null>(null)
-  const [faqDrafts, setFaqDrafts] = useState<FaqItem[]>(faqs)
-  const [pagesDraft, setPagesDraft] = useState<StaticPagesConfig>(pages)
+  const [faqDrafts, setFaqDrafts] = useSyncedDraft<FaqItem[]>(faqs)
+  const [pagesDraft, setPagesDraft] = useSyncedDraft<StaticPagesConfig>(pages)
   const [activePageKey, setActivePageKey] = useState<keyof StaticPagesConfig>('about')
   const [saving, setSaving] = useState(false)
 
@@ -486,7 +488,14 @@ export const ContentPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="label-field">Cover Image URL</label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="label-field !mb-0">Cover Image URL</label>
+                  <ImageUploadButton
+                    onUploaded={(url) =>
+                      setEditingBlog((prev) => (prev ? { ...prev, post: { ...prev.post, image: url } } : prev))
+                    }
+                  />
+                </div>
                 <input
                   value={editingBlog.post.image}
                   onChange={(e) =>

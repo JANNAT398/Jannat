@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import { FaBars, FaAngleDown, FaPhone } from 'react-icons/fa'
 import { useOutsideClick } from '../hooks/useOutsideClick '
 import { selectProductCategories } from '../slices/productSlice'
+import { selectSiteSettings } from '../slices/storeDataSlice'
 import { categories as fallbackCategories } from '../data/products'
 import { site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
@@ -115,6 +116,7 @@ const Navbar = () => {
   const { t, language } = useTranslation()
 
   const dynamicCategories = useSelector(selectProductCategories)
+  useSelector(selectSiteSettings) // re-render when admin contact details change
   const displayCategories =
     dynamicCategories?.length > 0 ? dynamicCategories : fallbackCategories
 

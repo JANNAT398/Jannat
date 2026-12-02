@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react'
+import { useSelector } from 'react-redux'
+import { selectPromoBanner } from '../../slices/storeDataSlice'
 import { useTranslation } from '../../hooks/useTranslation'
 import { Link } from 'react-router'
 import Container from '../layout/Container'
@@ -6,13 +8,21 @@ import useCountdown from '../../hooks/useCountdown'
 import { FaBolt, FaArrowRight } from 'react-icons/fa'
 
 const PromoBanner = () => {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const promo = useSelector(selectPromoBanner)
+  // English copy comes from the dashboard; Bangla keeps the translated defaults.
+  const useCms = Boolean(promo) && language !== 'bn'
+  const targetDate = promo?.targetDate
+
   const target = useMemo(() => {
+    if (targetDate && !Number.isNaN(new Date(targetDate).getTime())) {
+      return new Date(targetDate).toISOString()
+    }
     const d = new Date()
     d.setDate(d.getDate() + 7)
     d.setHours(23, 59, 0, 0)
     return d.toISOString()
-  }, [])
+  }, [targetDate])
 
   const { days, hours, minutes, seconds } = useCountdown(target)
   const units = [
@@ -21,6 +31,8 @@ const PromoBanner = () => {
     { label: t('minutes'), value: minutes },
     { label: t('seconds'), value: seconds },
   ]
+
+  if (promo && promo.active === false) return null
 
   return (
     <Container className="py-10 sm:py-14">
@@ -34,13 +46,15 @@ const PromoBanner = () => {
         <div className="relative z-10 grid md:grid-cols-2 items-center gap-8 p-6 sm:p-10 lg:p-12">
           <div className="order-2 md:order-1">
             <span className="inline-flex items-center gap-2 bg-accent text-primary rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
-              <FaBolt /> {t('dealOfWeek')}
+              <FaBolt /> {useCms ? promo.badge || t('dealOfWeek') : t('dealOfWeek')}
             </span>
             <h2 className="font-pop font-extrabold text-2xl sm:text-3xl lg:text-4xl mt-5 text-white leading-tight">
-              {t('promoHeadlineBefore')} <span className="text-accent">{t('promoHeadlineHighlight')}</span> {t('promoHeadlineAfter')}
+              {useCms ? promo.headlineBefore : t('promoHeadlineBefore')}{' '}
+              <span className="text-accent">{useCms ? promo.headlineHighlight : t('promoHeadlineHighlight')}</span>{' '}
+              {useCms ? promo.headlineAfter : t('promoHeadlineAfter')}
             </h2>
             <p className="font-pop text-white/70 text-sm sm:text-base mt-3 max-w-md">
-              {t('promoDesc')}
+              {useCms ? promo.description : t('promoDesc')}
             </p>
 
             {/* Countdown */}
@@ -56,16 +70,16 @@ const PromoBanner = () => {
             </div>
 
             <Link
-              to="/shop?sale=true"
+              to={promo?.ctaTo || '/shop?sale=true'}
               className="btn-accent px-7 py-3 text-sm mt-7 shadow-lg shadow-accent/20"
             >
-              {t('shopDeals')} <FaArrowRight className="text-xs" />
+              {useCms ? promo.ctaLabel || t('shopDeals') : t('shopDeals')} <FaArrowRight className="text-xs" />
             </Link>
           </div>
 
           <div className="order-1 md:order-2 flex justify-center">
             <img
-              src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80"
+              src={promo?.image || 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80'}
               alt={t('dealOfWeek')}
               loading="lazy"
               decoding="async"

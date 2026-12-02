@@ -1,14 +1,18 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+import { selectBlogs } from '../slices/storeDataSlice'
 import { Link } from 'react-router'
 import Container from '../components/layout/Container'
 import { useSEO } from '../hooks/useSEO'
 import { useTranslation } from '../hooks/useTranslation'
 import { BLOGS_BN } from '../data/siteTranslationsBn'
 import { FaCalendarAlt, FaCommentAlt, FaRegClock } from 'react-icons/fa'
-import { blogs } from '../data/blogs'
+import { blogs as defaultBlogs } from '../data/blogs'
 
 const BlogList = () => {
   const { t, language } = useTranslation()
+  const cmsBlogs = useSelector(selectBlogs)
+  const blogs = Array.isArray(cmsBlogs) ? cmsBlogs.filter((b) => b.published !== false) : defaultBlogs
 
   useSEO({
     title: t('blog'),

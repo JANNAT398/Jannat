@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Plus, Trash2, ArrowUp, ArrowDown, Save, Edit3, X } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
+import { useSyncedDraft } from '../hooks/useSyncedDraft'
+import { ImageUploadButton } from '../components/common/ImageUploadButton'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
 import type { HeroBanner, PromoBannerConfig, Testimonial, TrustFeature } from '../types/admin'
 
@@ -20,9 +22,9 @@ export const StorefrontCmsPage: React.FC = () => {
 
   const [tab, setTab] = useState<CmsTab>('hero')
   const [editingBanner, setEditingBanner] = useState<{ banner: HeroBanner; isNew: boolean } | null>(null)
-  const [promoDraft, setPromoDraft] = useState<PromoBannerConfig>(promoBanner)
-  const [trustDraft, setTrustDraft] = useState<TrustFeature[]>(trustFeatures)
-  const [testimonialDraft, setTestimonialDraft] = useState<Testimonial[]>(testimonials)
+  const [promoDraft, setPromoDraft] = useSyncedDraft<PromoBannerConfig>(promoBanner)
+  const [trustDraft, setTrustDraft] = useSyncedDraft<TrustFeature[]>(trustFeatures)
+  const [testimonialDraft, setTestimonialDraft] = useSyncedDraft<Testimonial[]>(testimonials)
   const [saving, setSaving] = useState(false)
 
   const openNewBanner = () => {
@@ -317,7 +319,10 @@ export const StorefrontCmsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="label-field">Product Image URL</label>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="label-field !mb-0">Product Image URL</label>
+                <ImageUploadButton onUploaded={(url) => setPromoDraft((prev) => ({ ...prev, image: url }))} />
+              </div>
               <input
                 value={promoDraft.image}
                 onChange={(e) => setPromoDraft({ ...promoDraft, image: e.target.value })}
@@ -653,7 +658,14 @@ export const StorefrontCmsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="label-field">Banner Image URL</label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="label-field !mb-0">Banner Image URL</label>
+                  <ImageUploadButton
+                    onUploaded={(url) =>
+                      setEditingBanner((prev) => (prev ? { ...prev, banner: { ...prev.banner, image: url } } : prev))
+                    }
+                  />
+                </div>
                 <input
                   value={editingBanner.banner.image}
                   onChange={(e) =>

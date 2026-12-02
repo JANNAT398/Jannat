@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { fetchProductsFromApi } from '../api/api'
 import { products as initialProducts, categories as initialCategories, setProductsCache } from '../data/products'
 import { readStorage, STORAGE_KEYS, writeStorage } from '../services/storageService'
+import { getCachedStoreSnapshot } from '../api/backend'
 
 const loadProductOverrides = () =>
   readStorage(STORAGE_KEYS.PRODUCT_OVERRIDES, { added: [], updated: {}, deletedIds: [] })
@@ -34,6 +35,13 @@ const CANONICAL_SLUGS = new Set([
   'jewellery',
 ])
 
+/** Only categories the admin marked active, in the admin-defined order. */
+const visibleCategories = (cats = []) =>
+  cats
+    .filter((c) => c && c.slug && c.active !== false)
+    .map((c, idx) => ({ ...c, order: c.order ?? idx }))
+    .sort((a, b) => a.order - b.order)
+
 const applyCategoryOverrides = (baseCats = []) => {
   const overrides = loadCategoryOverrides()
   const deletedSet = new Set(overrides.deletedSlugs || [])
@@ -52,13 +60,26 @@ const applyCategoryOverrides = (baseCats = []) => {
     }
   })
 
-  return merged
+  // Categories created from the admin dashboard
+  Object.values(updatedMap).forEach((cat) => {
+    if (cat?.slug && !deletedSet.has(cat.slug) && !merged.some((c) => c.slug === cat.slug)) {
+      merged.push(cat)
+    }
+  })
+
+  return visibleCategories(merged)
 }
 
 export const fetchProducts = createAsyncThunk(
   'products/fetchProducts',
   async (_, { rejectWithValue }) => {
     const result = await fetchProductsFromApi()
+    if (result.success && result.fromBackend) {
+      const backendProducts = result.products.map((p) => ({ ...p, inStock: Boolean(p.inStock) && Number(p.stock ?? 1) > 0 }))
+      const backendCategories = visibleCategories(result.categories)
+      setProductsCache(backendProducts, backendCategories)
+      return { ...result, products: backendProducts, categories: backendCategories }
+    }
     if (result.success && result.products?.length > 0) {
       const mergedProducts = applyProductOverrides(result.products)
       const mergedCategories = applyCategoryOverrides(result.categories)
@@ -69,8 +90,11 @@ export const fetchProducts = createAsyncThunk(
   }
 )
 
-const bootstrappedProducts = applyProductOverrides(initialProducts)
-const bootstrappedCategories = applyCategoryOverrides(initialCategories)
+const backendSnapshot = getCachedStoreSnapshot()
+const bootstrappedProducts = backendSnapshot?.products?.length ? initialProducts : applyProductOverrides(initialProducts)
+const bootstrappedCategories = backendSnapshot?.categories?.length
+  ? visibleCategories(backendSnapshot.categories)
+  : applyCategoryOverrides(initialCategories)
 setProductsCache(bootstrappedProducts, bootstrappedCategories)
 
 const productSlice = createSlice({
@@ -122,11 +146,11 @@ const productSlice = createSlice({
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.status = 'succeeded'
-        if (action.payload.products?.length > 0) {
+        if (action.payload.products?.length > 0 || action.payload.fromBackend) {
           state.items = action.payload.products
         }
         if (action.payload.categories?.length > 0) {
-          state.categories = action.payload.categories.filter((c) => CANONICAL_SLUGS.has(c.slug))
+          state.categories = action.payload.categories
         }
       })
       .addCase(fetchProducts.rejected, (state, action) => {

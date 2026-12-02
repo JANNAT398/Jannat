@@ -3,7 +3,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useDispatch } from 'react-redux'
 import { login } from '../slices/authSlice'
-import { authenticateUser, getDashboardHomePath } from '../services/authService'
+import { getDashboardHomePath, loginCustomer } from '../services/authService'
 import { FaEye, FaUser } from 'react-icons/fa'
 import { FaEyeSlash } from 'react-icons/fa6'
 import { toast } from 'react-toastify'
@@ -17,9 +17,9 @@ const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const handleLogin = (email, password) => {
+  const handleLogin = async (email, password) => {
     setLoading(true)
-    const res = authenticateUser({ email, password })
+    const res = await loginCustomer({ email, password })
     setLoading(false)
 
     if (!res.success) {

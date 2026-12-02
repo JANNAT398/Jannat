@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectFaqs } from '../slices/storeDataSlice'
 import { Link } from 'react-router'
 import Container from '../components/layout/Container'
 import { useSEO } from '../hooks/useSEO'
@@ -45,7 +47,17 @@ const Faq = () => {
   const { t, language } = useTranslation()
 
   const toggleAccordion = (index) => setOpenIndex(openIndex === index ? null : index)
-  const items = language === 'bn' ? FAQ_BN : faqData
+  const cmsFaqs = useSelector(selectFaqs)
+  const items = Array.isArray(cmsFaqs)
+    ? cmsFaqs
+        .filter((f) => f.active !== false)
+        .map((f) => ({
+          question: (language === 'bn' && f.questionBn) || f.question,
+          answer: (language === 'bn' && f.answerBn) || f.answer,
+        }))
+    : language === 'bn'
+    ? FAQ_BN
+    : faqData
 
   useSEO({
     title: t('faqTitle'),

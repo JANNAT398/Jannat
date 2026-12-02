@@ -6,7 +6,7 @@ import { toast } from 'react-toastify'
 import { FaEye } from 'react-icons/fa'
 import { FaEyeSlash } from 'react-icons/fa6'
 import { login } from '../slices/authSlice'
-import { registerCustomerAccount } from '../services/authService'
+import { registerCustomer } from '../services/authService'
 
 const Registration = () => {
   const { t } = useTranslation()
@@ -56,7 +56,7 @@ const Registration = () => {
     }
 
     setLoading(true)
-    const res = registerCustomerAccount({
+    const res = await registerCustomer({
       name: regData.name,
       email: regData.email,
       phone: regData.phone,

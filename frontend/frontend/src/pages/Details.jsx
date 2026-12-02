@@ -8,7 +8,8 @@ import { selectAllProducts, selectProductStatus } from '../slices/productSlice'
 import { addToCart } from '../slices/cartSlice'
 import { toggleWishlist, selectIsInWishlist } from '../slices/wishlistSlice'
 import { selectUser } from '../slices/authSlice'
-import { addQuestion, addReview, selectQuestions, selectReviews } from '../slices/storeDataSlice'
+import { addQuestion, addReview, selectQuestions, selectReviews, submitQuestion, submitReview } from '../slices/storeDataSlice'
+import { isBackendEnabled } from '../api/backend'
 import { useFormatPrice } from '../hooks/useFormatPrice'
 import { useSEO } from '../hooks/useSEO'
 import { useTranslation } from '../hooks/useTranslation'
@@ -72,7 +73,8 @@ const Details = () => {
         ? new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
         : 'Recent',
     }))
-    return [...mapped, ...getProductReviews(product)]
+    // With the backend, only real moderated reviews are shown.
+    return isBackendEnabled() ? mapped : [...mapped, ...getProductReviews(product)]
   }, [product, allReviews, t])
 
   const productQuestions = useMemo(
@@ -153,20 +155,21 @@ const Details = () => {
       toast.error(t('reviewEmptyError'))
       return
     }
-    dispatch(
-      addReview({
-        productId: product.id,
-        productName: product.name,
-        customerName: user?.name || t('guestShopper'),
-        customerEmail: user?.email || '',
-        rating: reviewForm.rating,
-        title: reviewForm.title.trim() || t('verifiedReview'),
-        body: reviewForm.body.trim(),
-        status: 'approved',
-      })
-    )
+    const review = {
+      productId: product.id,
+      productName: product.name,
+      customerName: user?.name || t('guestShopper'),
+      customerEmail: user?.email || '',
+      rating: reviewForm.rating,
+      title: reviewForm.title.trim() || t('verifiedReview'),
+      body: reviewForm.body.trim(),
+    }
+    dispatch(addReview(review))
+    dispatch(submitReview(review)).then((res) => {
+      if (submitReview.rejected.match(res)) toast.error(res.payload || t('errFixFields'))
+    })
     setReviewForm({ rating: 5, title: '', body: '' })
-    toast.success(t('reviewPublished'))
+    toast.success(t('reviewSubmittedPending'))
   }
 
   const handleQuestionSubmit = (e) => {
@@ -175,15 +178,17 @@ const Details = () => {
       toast.error(t('questionEmptyError'))
       return
     }
-    dispatch(
-      addQuestion({
-        productId: product.id,
-        productName: product.name,
-        customerName: questionForm.name.trim() || user?.name || t('guestShopper'),
-        customerEmail: user?.email || '',
-        question: questionForm.question.trim(),
-      })
-    )
+    const question = {
+      productId: product.id,
+      productName: product.name,
+      customerName: questionForm.name.trim() || user?.name || t('guestShopper'),
+      customerEmail: user?.email || '',
+      question: questionForm.question.trim(),
+    }
+    dispatch(addQuestion(question))
+    dispatch(submitQuestion(question)).then((res) => {
+      if (submitQuestion.rejected.match(res)) toast.error(res.payload || t('errFixFields'))
+    })
     setQuestionForm({ name: '', question: '' })
     setShowQuestionForm(false)
     toast.success(t('questionSubmittedMsg'))

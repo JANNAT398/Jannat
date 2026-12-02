@@ -51,12 +51,13 @@ const HeroSlider = () => {
         >
           {slides.map((s, idx) => {
             const bn = language === 'bn' ? HERO_BANNERS_BN[s.id] : null
-            const eyebrow = bn?.eyebrow || s.eyebrow
-            const title = bn?.title || s.title
-            const highlight = bn?.highlight || s.highlight
-            const subtitle = bn?.subtitle || s.subtitle
-            const ctaLabel = bn?.ctaLabel || s.ctaLabel || s.cta?.label || t('shopNow')
-            const secondaryLabel = bn?.secondaryLabel || s.secondaryLabel || s.secondary?.label
+            const isBn = language === 'bn'
+            const eyebrow = (isBn && s.eyebrowBn) || bn?.eyebrow || s.eyebrow
+            const title = (isBn && s.titleBn) || bn?.title || s.title
+            const highlight = (isBn && s.highlightBn) || bn?.highlight || s.highlight
+            const subtitle = (isBn && s.subtitleBn) || bn?.subtitle || s.subtitle
+            const ctaLabel = (isBn && s.ctaLabelBn) || bn?.ctaLabel || s.ctaLabel || s.cta?.label || t('shopNow')
+            const secondaryLabel = (isBn && s.secondaryLabelBn) || bn?.secondaryLabel || s.secondaryLabel || s.secondary?.label
 
             return (
               <SwiperSlide key={s.id || s.highlight}>

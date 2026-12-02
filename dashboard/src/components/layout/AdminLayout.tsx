@@ -15,10 +15,14 @@ import {
   X,
   Server,
   ExternalLink,
+  Inbox,
+  BarChart3,
+  RefreshCw,
 } from 'lucide-react'
 import { useAdmin } from '../../context/AdminContext'
 import { ApiInspectorDrawer } from './ApiInspectorDrawer'
 import { ToastContainer } from '../common/ToastContainer'
+import logoLight from '../../assets/images/logo-light.png'
 
 interface NavItem {
   to: string
@@ -42,17 +46,38 @@ const ROUTE_TITLES: Record<string, string> = {
   '/reviews': 'Reviews & Q&A',
   '/content': 'Blogs, FAQs & Pages',
   '/customers': 'Customers',
+  '/messages': 'Contact Messages',
+  '/reports': 'Sales & Revenue Reports',
   '/settings': 'Store & API Settings',
 }
 
 export const AdminLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { orderStats, reviews, questions, settings, backendConfig, apiLogs, setInspectorOpen } = useAdmin()
+  const {
+    orderStats,
+    reviews,
+    questions,
+    messages,
+    settings,
+    backendConfig,
+    apiLogs,
+    setInspectorOpen,
+    refreshData,
+    syncing,
+    notify,
+  } = useAdmin()
   const location = useLocation()
 
   const pendingReviews = reviews.filter((r) => r.status === 'pending').length
   const unansweredQna = questions.filter((q) => !q.answer?.trim()).length
   const moderationCount = pendingReviews + unansweredQna
+  const newMessages = messages.filter((m) => m.status === 'new').length
+
+  const handleRefresh = () => {
+    refreshData()
+      .then(() => notify('success', 'Data refreshed', backendConfig.mode === 'api' ? backendConfig.apiBaseUrl : 'Local storage'))
+      .catch((err) => notify('error', 'Refresh failed', err instanceof Error ? err.message : 'Request failed'))
+  }
 
   const navGroups: NavGroup[] = [
     {
@@ -61,6 +86,7 @@ export const AdminLayout: React.FC = () => {
         { to: '/', label: 'Overview', icon: LayoutDashboard },
         { to: '/orders', label: 'Orders', icon: ShoppingBag, badge: orderStats.pending },
         { to: '/customers', label: 'Customers', icon: Users },
+        { to: '/reports', label: 'Sales Reports', icon: BarChart3 },
       ],
     },
     {
@@ -82,6 +108,7 @@ export const AdminLayout: React.FC = () => {
       items: [
         { to: '/coupons', label: 'Coupons', icon: TicketPercent },
         { to: '/reviews', label: 'Reviews & Q&A', icon: MessageSquareText, badge: moderationCount },
+        { to: '/messages', label: 'Contact Messages', icon: Inbox, badge: newMessages },
       ],
     },
     {
@@ -95,14 +122,13 @@ export const AdminLayout: React.FC = () => {
   const renderNav = (onSelect?: () => void) => (
     <div className="flex flex-col h-full bg-brand text-white">
       <div className="px-5 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-accent text-brand font-display font-extrabold text-sm flex items-center justify-center shrink-0">
-            FG
-          </div>
-          <span className="font-display font-bold text-base tracking-tight text-white whitespace-nowrap truncate">
-            {settings.name || 'FunGearBD'}
-          </span>
-        </div>
+        <NavLink to="/" onClick={onSelect} className="flex items-center min-w-0">
+          <img
+            src={logoLight}
+            alt={settings.name || 'FunGearBD Logo'}
+            className="h-9 w-auto max-w-[170px] object-contain select-none"
+          />
+        </NavLink>
         {onSelect && (
           <button
             type="button"
@@ -209,6 +235,15 @@ export const AdminLayout: React.FC = () => {
 
           <div className="flex items-center gap-3 shrink-0">
             <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 font-mono whitespace-nowrap">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                className="p-1 rounded-md text-slate-500 hover:text-brand hover:bg-slate-100 cursor-pointer"
+                aria-label="Refresh data"
+                title="Refresh data"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+              </button>
               {backendConfig.mode === 'api' ? 'Live API' : 'Local Sync'}
               <span aria-hidden="true">·</span>
               <span>{settings.maintenanceMode ? 'Maintenance On' : 'Storefront Live'}</span>

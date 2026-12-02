@@ -1,5 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { ensureSeededStorage, readStorage, STORAGE_KEYS, writeStorage } from '../services/storageService'
+import { backendRequest, isBackendEnabled } from '../api/backend'
 
 ensureSeededStorage()
 
@@ -43,6 +44,40 @@ const loadOrders = () => {
 
 const saveOrders = (orders) => writeStorage(STORAGE_KEYS.ORDERS, orders)
 
+/** Places the order on the backend (server recalculates totals & stock). */
+export const placeOrder = createAsyncThunk('orders/placeOrder', async (order, { rejectWithValue }) => {
+  if (!isBackendEnabled()) return order
+  try {
+    return await backendRequest('/orders', { method: 'POST', body: order })
+  } catch (err) {
+    return rejectWithValue(err.message)
+  }
+})
+
+/** Loads the signed-in customer's orders (status updates made by the admin). */
+export const fetchCustomerOrders = createAsyncThunk('orders/fetchCustomerOrders', async ({ userId, email }) => {
+  if (!isBackendEnabled()) return null
+  const params = new URLSearchParams()
+  if (userId) params.set('userId', userId)
+  if (email) params.set('email', email)
+  return backendRequest(`/orders?${params.toString()}`)
+})
+
+export const cancelOrder = createAsyncThunk('orders/cancelOrder', async (payload, { dispatch, rejectWithValue }) => {
+  if (isBackendEnabled()) {
+    try {
+      await backendRequest(`/orders/${encodeURIComponent(payload.id)}/cancel`, {
+        method: 'PATCH',
+        body: { userId: payload.userId, email: payload.email },
+      })
+    } catch (err) {
+      return rejectWithValue(err.message)
+    }
+  }
+  dispatch(orderSlice.actions.cancelCustomerOrder(payload))
+  return payload.id
+})
+
 const orderSlice = createSlice({
   name: 'orders',
   initialState: { list: loadOrders() },
@@ -75,6 +110,25 @@ const orderSlice = createSlice({
       ]
       saveOrders(state.list)
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(placeOrder.fulfilled, (state, action) => {
+        const normalized = normalizeOrder(action.payload)
+        state.list = [normalized, ...state.list.filter((o) => o.id !== normalized.id)]
+        saveOrders(state.list)
+      })
+      .addCase(fetchCustomerOrders.fulfilled, (state, action) => {
+        if (!Array.isArray(action.payload)) return
+        const { userId, email } = action.meta.arg
+        const mine = (o) =>
+          (userId && o.userId === userId) ||
+          (email && o.customerEmail?.toLowerCase() === email.toLowerCase())
+        const serverOrders = action.payload.map(normalizeOrder)
+        const serverIds = new Set(serverOrders.map((o) => o.id))
+        state.list = [...serverOrders, ...state.list.filter((o) => !serverIds.has(o.id) && !mine(o))]
+        saveOrders(state.list)
+      })
   },
 })
 

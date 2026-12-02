@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Search, Users, ShieldCheck, ShieldOff, MapPin } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext'
 import { formatBDT, formatShortDate } from '../utils/format'
+import { OrderStatusBadge, PaymentStatusBadge } from '../components/common/StatusBadge'
 import type { Customer } from '../types/admin'
 
 export const CustomersPage: React.FC = () => {
@@ -31,6 +32,16 @@ export const CustomersPage: React.FC = () => {
       totalSpent: (byId?.totalSpent || 0) || (byEmail?.totalSpent || 0),
     }
   }
+
+  const getCustomerOrders = (c: Customer) =>
+    orders
+      .filter(
+        (o) =>
+          (o.userId && o.userId === c.id) ||
+          o.customerEmail?.toLowerCase() === c.email.toLowerCase() ||
+          o.shipping?.email?.toLowerCase() === c.email.toLowerCase()
+      )
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -147,7 +158,7 @@ export const CustomersPage: React.FC = () => {
                               className="btn-secondary text-xs px-2.5 py-1.5"
                             >
                               <MapPin className="w-3.5 h-3.5" />
-                              Addresses ({c.addresses?.length || 0})
+                              Details
                             </button>
                             <button
                               type="button"
@@ -163,7 +174,44 @@ export const CustomersPage: React.FC = () => {
                       </tr>
                       {isExpanded && (
                         <tr className="bg-slate-50">
-                          <td colSpan={7} className="p-4">
+                          <td colSpan={7} className="p-4 space-y-4">
+                            {c.bio && <p className="text-xs text-slate-600 italic">“{c.bio}”</p>}
+                            <div>
+                              <p className="text-xs font-bold text-slate-700 mb-2">Order History</p>
+                              {getCustomerOrders(c).length > 0 ? (
+                                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                  <table className="w-full text-xs">
+                                    <thead>
+                                      <tr className="bg-slate-50 text-slate-600 font-semibold">
+                                        <th className="py-2 px-3 text-left">Order</th>
+                                        <th className="py-2 px-3 text-left">Date</th>
+                                        <th className="py-2 px-3 text-left">Items</th>
+                                        <th className="py-2 px-3 text-left">Status</th>
+                                        <th className="py-2 px-3 text-left">Payment</th>
+                                        <th className="py-2 px-3 text-right">Total</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                      {getCustomerOrders(c).map((o) => (
+                                        <tr key={o.id}>
+                                          <td className="py-2 px-3 font-mono font-semibold text-slate-900">{o.id}</td>
+                                          <td className="py-2 px-3 text-slate-600">{formatShortDate(o.createdAt)}</td>
+                                          <td className="py-2 px-3 text-slate-600">
+                                            {o.items.reduce((n, i) => n + Number(i.qty || 0), 0)}
+                                          </td>
+                                          <td className="py-2 px-3"><OrderStatusBadge status={o.status} /></td>
+                                          <td className="py-2 px-3"><PaymentStatusBadge status={o.paymentStatus} /></td>
+                                          <td className="py-2 px-3 text-right font-mono font-semibold">{formatBDT(o.total)}</td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-500">No orders yet.</p>
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-slate-700">Saved Addresses ({c.addresses?.length || 0})</p>
                             {c.addresses && c.addresses.length > 0 ? (
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {c.addresses.map((addr) => (
