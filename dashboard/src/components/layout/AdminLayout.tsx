@@ -19,6 +19,7 @@ import {
 import { useAdmin } from '../../context/AdminContext'
 import { ApiInspectorDrawer } from './ApiInspectorDrawer'
 import { ToastContainer } from '../common/ToastContainer'
+import logoLight from '../../assets/images/logo-light.png'
 
 interface NavItem {
   to: string
@@ -95,14 +96,13 @@ export const AdminLayout: React.FC = () => {
   const renderNav = (onSelect?: () => void) => (
     <div className="flex flex-col h-full bg-brand text-white">
       <div className="px-5 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-accent text-brand font-display font-extrabold text-sm flex items-center justify-center shrink-0">
-            FG
-          </div>
-          <span className="font-display font-bold text-base tracking-tight text-white whitespace-nowrap truncate">
-            {settings.name || 'FunGearBD'}
-          </span>
-        </div>
+        <NavLink to="/" onClick={onSelect} className="flex items-center min-w-0">
+          <img
+            src={logoLight}
+            alt={settings.name || 'FunGearBD Logo'}
+            className="h-9 w-auto max-w-[170px] object-contain select-none"
+          />
+        </NavLink>
         {onSelect && (
           <button
             type="button"
