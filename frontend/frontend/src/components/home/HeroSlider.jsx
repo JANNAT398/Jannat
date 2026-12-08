@@ -44,9 +44,15 @@ const HeroSlider = () => {
       <Container noMobileMargin>
         <Swiper
           modules={[Autoplay, Pagination]}
+          slidesPerView={1}
+          spaceBetween={0}
+          speed={500}
           pagination={{ clickable: true, el: '.hero-pagination' }}
-          autoplay={{ delay: 5500, disableOnInteraction: false }}
+          autoplay={{ delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: false }}
           loop={slides.length > 1}
+          resizeObserver
+          observer
+          observeParents
           className="relative z-10"
         >
           {slides.map((s, idx) => {
