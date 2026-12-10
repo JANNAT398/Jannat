@@ -120,6 +120,16 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Desktop scale — render the whole site at 80% so it matches the preferred
+   browser-zoom appearance on Windows/desktop. Mobile/tablet stay untouched.
+   --------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  html {
+    zoom: 0.8;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Reusable component classes
    --------------------------------------------------------------------------- */
 
