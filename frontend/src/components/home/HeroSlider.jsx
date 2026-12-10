@@ -31,7 +31,7 @@ const HeroSlider = () => {
         <Swiper
           modules={[Autoplay, Pagination]}
           pagination={{ clickable: true, el: '.hero-pagination' }}
-          autoplay={{ delay: 5500, disableOnInteraction: false }}
+          autoplay={{ delay: 3000, disableOnInteraction: false }}
           loop={slides.length > 1}
           className="relative z-10"
         >
