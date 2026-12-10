@@ -8,6 +8,9 @@ import 'swiper/css'
 import { Navigation, Autoplay } from 'swiper/modules'
 import { FaArrowLeft, FaArrowRight, FaStar } from 'react-icons/fa'
 import { TESTIMONIALS_BN } from '../data/siteTranslationsBn'
+import { useSelector } from 'react-redux'
+import { selectStoreTestimonials } from '../slices/storeDataSlice'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 const testimonials = [
   {
@@ -38,7 +41,9 @@ const testimonials = [
 
 const Testimonials = () => {
   const { t, language } = useTranslation()
-  const items = language === 'bn' ? TESTIMONIALS_BN : testimonials
+  const liveItems = useSelector(selectStoreTestimonials)
+  const items = isSupabaseCatalogConfigured ? liveItems.filter((item) => item.active) : language === 'bn' ? TESTIMONIALS_BN : testimonials
+  if (isSupabaseCatalogConfigured && !items.length) return null
 
   const slider = {
     spaceBetween: 24,

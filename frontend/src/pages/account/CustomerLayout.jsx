@@ -24,6 +24,84 @@ import {
   FaArrowRight,
 } from 'react-icons/fa'
 
+const SidebarContent = ({ initials, navItems, user, t, onLogout, onLinkClick }) => (
+  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    {/* Customer Card */}
+    <div className="bg-primary text-white p-5">
+      <div className="flex items-center gap-3.5">
+        <div className="w-12 h-12 rounded-xl bg-accent text-primary font-pop font-extrabold text-lg flex items-center justify-center shrink-0 shadow">
+          {initials}
+        </div>
+        <div className="min-w-0">
+          <p className="font-pop font-bold text-sm text-white truncate">
+            {user?.name || t('myAccount')}
+          </p>
+          <p className="font-pop text-xs text-white/70 truncate">{user?.email}</p>
+          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/15 text-accent text-[10px] font-semibold font-pop">
+            {t('custAccountBadge')}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {/* Navigation */}
+    <nav className="p-3 space-y-1">
+      {navItems.map(({ to, label, icon: Icon, end, badge }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          onClick={onLinkClick}
+          className={({ isActive }) =>
+            `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-pop text-sm transition-all duration-200 ${
+              isActive
+                ? 'bg-primary text-white font-semibold shadow-sm'
+                : 'text-gray-700 hover:bg-gry hover:text-primary'
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <span className="flex items-center gap-3 min-w-0">
+                <Icon className={isActive ? 'text-accent shrink-0' : 'text-gray-400 shrink-0'} size={15} />
+                <span className="truncate">{label}</span>
+              </span>
+              {badge > 0 && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                    isActive ? 'bg-accent text-primary' : 'bg-gry text-primary'
+                  }`}
+                >
+                  {badge}
+                </span>
+              )}
+            </>
+          )}
+        </NavLink>
+      ))}
+
+      <div className="pt-2 mt-2 border-t border-gray-100 space-y-1">
+        <Link
+          to="/shop"
+          onClick={onLinkClick}
+          className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-pop text-sm text-primary font-medium hover:bg-accent/15 transition-colors"
+        >
+          <span>{t('continueShopping')}</span>
+          <FaArrowRight size={12} />
+        </Link>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-pop text-sm text-red-600 hover:bg-red-50 transition-colors font-medium"
+        >
+          <FaSignOutAlt size={15} />
+          <span>{t('logout')}</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+)
+
 const CustomerLayout = () => {
   const { t } = useTranslation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -59,84 +137,6 @@ const CustomerLayout = () => {
     .join('')
     .toUpperCase()
 
-  const SidebarContent = ({ onLinkClick }) => (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-      {/* Customer Card */}
-      <div className="bg-primary text-white p-5">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-accent text-primary font-pop font-extrabold text-lg flex items-center justify-center shrink-0 shadow">
-            {initials}
-          </div>
-          <div className="min-w-0">
-            <p className="font-pop font-bold text-sm text-white truncate">
-              {user?.name || t('myAccount')}
-            </p>
-            <p className="font-pop text-xs text-white/70 truncate">{user?.email}</p>
-            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/15 text-accent text-[10px] font-semibold font-pop">
-              {t('custAccountBadge')}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="p-3 space-y-1">
-        {navItems.map(({ to, label, icon: Icon, end, badge }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={onLinkClick}
-            className={({ isActive }) =>
-              `flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-pop text-sm transition-all duration-200 ${
-                isActive
-                  ? 'bg-primary text-white font-semibold shadow-sm'
-                  : 'text-gray-700 hover:bg-gry hover:text-primary'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span className="flex items-center gap-3 min-w-0">
-                  <Icon className={isActive ? 'text-accent shrink-0' : 'text-gray-400 shrink-0'} size={15} />
-                  <span className="truncate">{label}</span>
-                </span>
-                {badge > 0 && (
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-                      isActive ? 'bg-accent text-primary' : 'bg-gry text-primary'
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                )}
-              </>
-            )}
-          </NavLink>
-        ))}
-
-        <div className="pt-2 mt-2 border-t border-gray-100 space-y-1">
-          <Link
-            to="/shop"
-            onClick={onLinkClick}
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-pop text-sm text-primary font-medium hover:bg-accent/15 transition-colors"
-          >
-            <span>{t('continueShopping')}</span>
-            <FaArrowRight size={12} />
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-pop text-sm text-red-600 hover:bg-red-50 transition-colors font-medium"
-          >
-            <FaSignOutAlt size={15} />
-            <span>{t('logout')}</span>
-          </button>
-        </div>
-      </nav>
-    </div>
-  )
-
   return (
     <div className="bg-gry/60 min-h-[75vh] py-6 sm:py-10">
       <Container>
@@ -163,7 +163,13 @@ const CustomerLayout = () => {
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-72 shrink-0 sticky top-28">
-            <SidebarContent />
+            <SidebarContent
+              initials={initials}
+              navItems={navItems}
+              user={user}
+              t={t}
+              onLogout={handleLogout}
+            />
           </aside>
 
           {/* Main Content */}
@@ -189,7 +195,14 @@ const CustomerLayout = () => {
                 <FaTimes size={14} />
               </button>
             </div>
-            <SidebarContent onLinkClick={() => setMobileOpen(false)} />
+            <SidebarContent
+              initials={initials}
+              navItems={navItems}
+              user={user}
+              t={t}
+              onLogout={handleLogout}
+              onLinkClick={() => setMobileOpen(false)}
+            />
           </div>
         </div>
       )}

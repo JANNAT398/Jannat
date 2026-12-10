@@ -3,6 +3,8 @@ import LegalPolicy from '../components/LegalPolicy'
 import { site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
 import { PRIVACY_SECTIONS_BN } from '../data/siteTranslationsBn'
+import { useSelector } from 'react-redux'
+import { selectStorePages } from '../slices/storeDataSlice'
 
 const UPDATED = '1 November 2026'
 
@@ -80,12 +82,13 @@ const sections = [
 
 const PrivacyPolicy = () => {
   const { t, language } = useTranslation()
+  const cms = useSelector(selectStorePages)?.privacyPolicy
   return (
     <LegalPolicy
       title={t('privacyPolicyTitle')}
-      updated={language === 'bn' ? t('policyUpdatedDate') : UPDATED}
-      intro={t('privacyPolicyIntro')}
-      sections={language === 'bn' ? PRIVACY_SECTIONS_BN : sections}
+      updated={cms?.updatedAt || (language === 'bn' ? t('policyUpdatedDate') : UPDATED)}
+      intro={cms?.intro || t('privacyPolicyIntro')}
+      sections={cms?.sections?.length ? cms.sections : language === 'bn' ? PRIVACY_SECTIONS_BN : sections}
     />
   )
 }

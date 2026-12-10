@@ -55,11 +55,11 @@ const CustomerOrderDetails = () => {
                 className="grid grid-cols-[2fr_1fr_1fr] items-center p-3.5 border-t border-gray-100 font-pop text-sm"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <img
+                  {resolveProductImage(item) && <img
                     src={resolveProductImage(item)}
                     alt={locItem.name}
                     className="w-12 h-12 object-contain bg-gray-50 rounded-lg p-1 shrink-0"
-                  />
+                  />}
                   <Link to={`/product/${item.id}`} className="line-clamp-2 hover:text-primary font-medium">
                     {locItem.name}
                   </Link>

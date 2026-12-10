@@ -1,4 +1,3 @@
-import { CURATED_DUMMY_PRODUCTS } from '../api/api'
 import { site } from '../config/site'
 
 const KEYS = {
@@ -90,13 +89,7 @@ export const ensureSeededStorage = () => {
 
   if (readStorage(KEYS.SEEDED, false)) return
 
-  const sampleProducts = CURATED_DUMMY_PRODUCTS.slice(0, 12)
-  const p = (idx) => sampleProducts[idx] || {
-    id: idx + 1,
-    name: `FunGear Product ${idx + 1}`,
-    price: 2500,
-    image: '',
-  }
+  const p = (idx) => ({ id: idx + 1, name: '', price: 0, image: '' })
 
   const users = [
     {
@@ -478,7 +471,7 @@ export const ensureSeededStorage = () => {
       ctaTo: '/shop',
       secondaryLabel: 'View Deals',
       secondaryTo: '/shop?sale=true',
-      image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+      image: '',
       active: true,
     },
     {
@@ -492,7 +485,7 @@ export const ensureSeededStorage = () => {
       ctaTo: '/shop?sale=true',
       secondaryLabel: 'Best Sellers',
       secondaryTo: '/shop',
-      image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80',
+      image: '',
       active: true,
     },
     {
@@ -506,7 +499,7 @@ export const ensureSeededStorage = () => {
       ctaTo: '/shop?category=electronics-gadgets',
       secondaryLabel: 'All Products',
       secondaryTo: '/shop',
-      image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
+      image: '',
       active: true,
     },
   ]

@@ -6,9 +6,14 @@ import { useTranslation } from '../hooks/useTranslation'
 import { BLOGS_BN } from '../data/siteTranslationsBn'
 import { FaCalendarAlt, FaCommentAlt, FaRegClock } from 'react-icons/fa'
 import { blogs } from '../data/blogs'
+import { useSelector } from 'react-redux'
+import { selectStoreBlogs } from '../slices/storeDataSlice'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 const BlogList = () => {
   const { t, language } = useTranslation()
+  const liveBlogs = useSelector(selectStoreBlogs)
+  const visibleBlogs = isSupabaseCatalogConfigured ? liveBlogs : blogs
 
   useSEO({
     title: t('blog'),
@@ -26,7 +31,7 @@ const BlogList = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {blogs.map((rawBlog) => {
+        {visibleBlogs.map((rawBlog) => {
           const bn = language === 'bn' ? BLOGS_BN[rawBlog.id] : null
           const blog = bn ? { ...rawBlog, ...bn } : rawBlog
           return (
@@ -35,12 +40,12 @@ const BlogList = () => {
               className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col"
             >
               <Link to={`/blog/${blog.id}`} className="block relative overflow-hidden">
-                <img
+                {blog.image && <img
                   src={blog.image}
                   alt={blog.title}
                   loading="lazy"
                   className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                />}
                 <span className="absolute top-3 left-3 bg-accent text-primary text-[11px] font-pop font-semibold px-3 py-1 rounded-full">
                   {blog.category}
                 </span>

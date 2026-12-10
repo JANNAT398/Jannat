@@ -1,12 +1,16 @@
 import React, { useMemo } from 'react'
+import { useSelector } from 'react-redux'
 import { useTranslation } from '../../hooks/useTranslation'
 import { Link } from 'react-router'
 import Container from '../layout/Container'
 import useCountdown from '../../hooks/useCountdown'
 import { FaBolt, FaArrowRight } from 'react-icons/fa'
+import { selectStorePromoBanner } from '../../slices/storeDataSlice'
+import { isSupabaseCatalogConfigured } from '../../services/supabaseProducts'
 
 const PromoBanner = () => {
   const { t } = useTranslation()
+  const promo = useSelector(selectStorePromoBanner)
   const target = useMemo(() => {
     const d = new Date()
     d.setDate(d.getDate() + 7)
@@ -14,13 +18,15 @@ const PromoBanner = () => {
     return d.toISOString()
   }, [])
 
-  const { days, hours, minutes, seconds } = useCountdown(target)
+  const { days, hours, minutes, seconds } = useCountdown(promo?.targetDate || target)
   const units = [
     { label: t('days'), value: days },
     { label: t('hours'), value: hours },
     { label: t('minutes'), value: minutes },
     { label: t('seconds'), value: seconds },
   ]
+
+  if (isSupabaseCatalogConfigured && (!promo || !promo.active)) return null
 
   return (
     <Container className="py-10 sm:py-14">
@@ -34,13 +40,13 @@ const PromoBanner = () => {
         <div className="relative z-10 grid md:grid-cols-2 items-center gap-8 p-6 sm:p-10 lg:p-12">
           <div className="order-2 md:order-1">
             <span className="inline-flex items-center gap-2 bg-accent text-primary rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
-              <FaBolt /> {t('dealOfWeek')}
+              <FaBolt /> {promo?.badge || t('dealOfWeek')}
             </span>
             <h2 className="font-pop font-extrabold text-2xl sm:text-3xl lg:text-4xl mt-5 text-white leading-tight">
-              {t('promoHeadlineBefore')} <span className="text-accent">{t('promoHeadlineHighlight')}</span> {t('promoHeadlineAfter')}
+              {promo ? <>{promo.headlineBefore} <span className="text-accent">{promo.headlineHighlight}</span> {promo.headlineAfter}</> : <>{t('promoHeadlineBefore')} <span className="text-accent">{t('promoHeadlineHighlight')}</span> {t('promoHeadlineAfter')}</>}
             </h2>
             <p className="font-pop text-white/70 text-sm sm:text-base mt-3 max-w-md">
-              {t('promoDesc')}
+              {promo?.description || t('promoDesc')}
             </p>
 
             {/* Countdown */}
@@ -56,22 +62,13 @@ const PromoBanner = () => {
             </div>
 
             <Link
-              to="/shop?sale=true"
+              to={promo?.ctaTo || '/shop?sale=true'}
               className="btn-accent px-7 py-3 text-sm mt-7 shadow-lg shadow-accent/20"
             >
-              {t('shopDeals')} <FaArrowRight className="text-xs" />
+              {promo?.ctaLabel || t('shopDeals')} <FaArrowRight className="text-xs" />
             </Link>
           </div>
-
-          <div className="order-1 md:order-2 flex justify-center">
-            <img
-              src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80"
-              alt={t('dealOfWeek')}
-              loading="lazy"
-              decoding="async"
-              className="w-64 sm:w-80 lg:w-96 object-contain rounded-xl shadow-lg animate-[float_5s_ease-in-out_infinite]"
-            />
-          </div>
+          {promo?.image && <img src={promo.image} alt="" loading="lazy" className="order-1 md:order-2 w-full h-52 md:h-72 object-cover rounded-xl" />}
         </div>
       </div>
     </Container>

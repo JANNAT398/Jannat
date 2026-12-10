@@ -160,7 +160,7 @@ const FilterSidebar = ({
               <li key={product.id}>
                 <Link to={`/product/${product.id}`} className="flex gap-3 group">
                   <div className="w-16 h-16 shrink-0 bg-gray-50 rounded-lg flex items-center justify-center p-1 border border-gray-100">
-                    <img src={product.image} alt={localized.name} className="max-h-full max-w-full object-contain" />
+                    {product.image && <img src={product.image} alt={localized.name} className="max-h-full max-w-full object-contain" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm text-gray-800 group-hover:text-primary transition-colors line-clamp-1">

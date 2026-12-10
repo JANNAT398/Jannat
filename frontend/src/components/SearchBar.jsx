@@ -11,7 +11,7 @@ import { selectAllProducts } from '../slices/productSlice'
 import { selectIsAuthenticated, selectUser } from '../slices/authSlice'
 import { searchProducts } from '../data/products'
 import { useFormatPrice } from '../hooks/useFormatPrice'
-import { useOutsideClick } from '../hooks/useOutsideClick '
+import { useOutsideClick } from '../hooks/useOutsideClick'
 import useLanguage from '../context/LanguageContext'
 import { useTranslation } from '../hooks/useTranslation'
 import { getLocalizedProduct } from '../data/siteTranslationsBn'
@@ -165,7 +165,7 @@ const SearchBar = () => {
                               className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-gry text-left transition-colors"
                             >
                               <span className="w-11 h-11 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0 overflow-hidden">
-                                <img src={p.image} alt={localized.name} className="max-h-full max-w-full object-contain" loading="lazy" />
+                                {p.image && <img src={p.image} alt={localized.name} className="max-h-full max-w-full object-contain" loading="lazy" />}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm text-gray-800 line-clamp-1 font-pop">{localized.name}</span>

@@ -1,7 +1,10 @@
 import React, { Suspense, lazy, useEffect } from 'react'
-import { Routes, Route, Navigate } from 'react-router'
+import { Routes, Route, Navigate, useNavigate } from 'react-router'
 import { useDispatch } from 'react-redux'
-import { fetchProducts } from './slices/productSlice'
+import { fetchCatalogMetadata, fetchProducts } from './slices/productSlice'
+import { isSupabaseCatalogConfigured } from './services/supabaseProducts'
+import { fetchStorefrontContent, isStorefrontSupabaseConfigured } from './services/supabaseStorefront'
+import { setStorefrontContent } from './slices/storeDataSlice'
 import Home from './pages/Home'
 import MainlayOut from './components/MainlayOut'
 import { ProtectedRoute, GuestOnlyRoute } from './components/ProtectedRoute'
@@ -50,9 +53,49 @@ const PageFallback = () => (
 
 const App = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const query = new URLSearchParams(window.location.search)
+    const isRecovery = hash.get('type') === 'recovery' || query.get('type') === 'recovery' || Boolean(query.get('token_hash'))
+    if (isRecovery && window.location.pathname !== '/reset-password') {
+      navigate(`/reset-password${window.location.search}${window.location.hash}`, { replace: true })
+    }
+  }, [navigate])
 
   useEffect(() => {
     dispatch(fetchProducts())
+    dispatch(fetchCatalogMetadata())
+    let contentLoading = false
+    const syncContent = () => {
+      if (!isStorefrontSupabaseConfigured || contentLoading || document.visibilityState === 'hidden') return
+      contentLoading = true
+      fetchStorefrontContent()
+        .then((content) => dispatch(setStorefrontContent(content)))
+        .catch((error) => console.error('Could not load storefront content:', error))
+        .finally(() => { contentLoading = false })
+    }
+    syncContent()
+    if (!isSupabaseCatalogConfigured) return undefined
+    const refreshTimer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return
+      dispatch(fetchProducts())
+      dispatch(fetchCatalogMetadata())
+      syncContent()
+    }, 5000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(fetchProducts())
+        dispatch(fetchCatalogMetadata())
+        syncContent()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(refreshTimer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [dispatch])
 
   return (

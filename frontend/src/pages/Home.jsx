@@ -6,10 +6,10 @@ import HeroSlider from '../components/home/HeroSlider'
 import CategoryStrip from '../components/home/CategoryStrip'
 import ProductSection from '../components/home/ProductSection'
 import { FaTruck, FaShieldAlt, FaUndoAlt, FaHeadset } from 'react-icons/fa'
+import PromoBanner from '../components/home/PromoBanner'
+import Testimonials from '../components/Testimonials'
 
-const PromoBanner = lazy(() => import('../components/home/PromoBanner'))
 const FeaturedCollections = lazy(() => import('../components/home/FeaturedCollections'))
-const Testimonials = lazy(() => import('../components/Testimonials'))
 const QuickViewModal = lazy(() => import('../components/QuickViewModal'))
 import { selectAllProducts } from '../slices/productSlice'
 import {
@@ -18,6 +18,7 @@ import {
   getNewArrivals,
 } from '../data/products'
 import { useTranslation } from '../hooks/useTranslation'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 const Home = () => {
   const [quickView, setQuickView] = useState(null)
@@ -32,9 +33,24 @@ const Home = () => {
   ]
 
   const allProducts = useSelector(selectAllProducts)
-  const trending = useMemo(() => getTrendingProducts(8, allProducts), [allProducts])
-  const bestSelling = useMemo(() => getBestSellingProducts(8, allProducts), [allProducts])
-  const newArrivals = useMemo(() => getNewArrivals(8, allProducts), [allProducts])
+  const liveTrustFeatures = useSelector((state) => state.storeData.trustFeatures)
+  const trustIcons = { truck: FaTruck, shield: FaShieldAlt, undo: FaUndoAlt, headset: FaHeadset }
+  const visibleFeatures = isSupabaseCatalogConfigured
+    ? liveTrustFeatures.filter((feature) => feature.active).map((feature) => ({ icon: trustIcons[feature.icon] || FaTruck, title: feature.title, desc: feature.description }))
+    : features
+  const trending = useMemo(() => isSupabaseCatalogConfigured
+    ? allProducts.filter((product) => product.showInTrending).slice(0, 8)
+    : getTrendingProducts(8, allProducts), [allProducts])
+  const bestSelling = useMemo(() => isSupabaseCatalogConfigured
+    ? allProducts.filter((product) => product.showInBestSelling).slice(0, 8)
+    : getBestSellingProducts(8, allProducts), [allProducts])
+  const newArrivals = useMemo(() => {
+    if (!isSupabaseCatalogConfigured) return getNewArrivals(8, allProducts)
+    const selected = allProducts.filter((product) => product.showInNewArrivals)
+    // Older products added before homepage flags existed still appear as new
+    // arrivals until the owner explicitly picks products for that section.
+    return (selected.length ? selected : allProducts).slice(0, 8)
+  }, [allProducts])
 
   useSEO({
     title: 'Gadgets, Gaming Gear & Everyday Tech',
@@ -46,11 +62,12 @@ const Home = () => {
   return (
     <>
       <HeroSlider />
+      <PromoBanner />
 
       {/* Trust features */}
       <Container className="py-8 sm:py-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {features.map(({ icon: Icon, title, desc }) => (
+          {visibleFeatures.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex items-center gap-3.5 p-4 bg-gry rounded-xl hover:shadow-md transition-shadow">
               <span className="w-12 h-12 shrink-0 rounded-full bg-white flex items-center justify-center">
                 <Icon className="text-primary text-xl" />
@@ -75,10 +92,6 @@ const Home = () => {
         onQuickView={openQuickView}
       />
 
-      <Suspense fallback={null}>
-        <PromoBanner />
-      </Suspense>
-
       <ProductSection
         eyebrow={t('bestSellingEyebrow')}
         title={t('bestSellingTitle')}
@@ -102,9 +115,7 @@ const Home = () => {
         onQuickView={openQuickView}
       />
 
-      <Suspense fallback={null}>
-        <Testimonials />
-      </Suspense>
+      <Testimonials />
 
       {quickView && (
         <Suspense fallback={null}>

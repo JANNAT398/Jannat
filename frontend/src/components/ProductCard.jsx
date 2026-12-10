@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { useDispatch, useSelector } from 'react-redux'
-import { FaHeart, FaRegHeart, FaEye, FaShoppingBag } from 'react-icons/fa'
+import { FaHeart, FaRegHeart, FaEye, FaShoppingBag, FaBoxOpen } from 'react-icons/fa'
 import { addToCart } from '../slices/cartSlice'
 import { toggleWishlist, selectIsInWishlist } from '../slices/wishlistSlice'
 import { toast } from 'react-toastify'
@@ -19,6 +19,7 @@ const ProductCard = ({ product, onQuickView }) => {
 
   const bnProduct = language === 'bn' ? getProductBn(product.id) : null
   const productName = language === 'bn' && bnProduct?.name ? bnProduct.name : product.name
+  const productImage = resolveProductImage(product)
 
   const outOfStock = product.inStock === false || product.stock === 0
   const discountPercent = product.oldPrice && product.oldPrice > product.price
@@ -31,6 +32,10 @@ const ProductCard = ({ product, onQuickView }) => {
   const handleOrderNow = (e) => {
     e.preventDefault()
     e.stopPropagation()
+    if (outOfStock) {
+      toast.error(t('outOfStockMsg'))
+      return
+    }
     dispatch(addToCart(product))
     navigate('/checkout')
   }
@@ -97,12 +102,15 @@ const ProductCard = ({ product, onQuickView }) => {
 
           {/* Image */}
           <Link to={`/product/${product.id}`} className="block h-40 sm:h-48 bg-gray-50 rounded-lg flex items-center justify-center p-2 overflow-hidden">
-            <img
-              src={resolveProductImage(product)}
+            {productImage ? <img
+              src={productImage}
               alt={product.name}
               loading="lazy"
               className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-            />
+            /> : <div className="flex flex-col items-center justify-center gap-2 text-gray-300" aria-label="Product image unavailable">
+              <FaBoxOpen size={28} />
+              <span className="text-[10px] font-pop">FunGearBD</span>
+            </div>}
           </Link>
         </div>
 
@@ -142,6 +150,8 @@ const ProductCard = ({ product, onQuickView }) => {
           type="button"
           onClick={handleOrderNow}
           disabled={outOfStock}
+          aria-disabled={outOfStock}
+          title={outOfStock ? t('outOfStockMsg') : t('orderNow')}
           className={`w-full py-2.5 rounded-lg flex items-center justify-center gap-2 font-pop font-semibold text-sm transition-all duration-200 active:scale-95 ${
             outOfStock
               ? 'bg-gray-200 text-gray-400 cursor-not-allowed'

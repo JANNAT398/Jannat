@@ -3,13 +3,13 @@
  * Bootstraps instantaneously from cached API / curated items and updates via Redux.
  */
 
-import { CANONICAL_CATEGORIES, getBootstrapProducts } from '../api/api'
+import { getBootstrapProducts } from '../api/api'
 
 /* -------------------------------------------------------------------------- */
 /*  Categories                                                                */
 /* -------------------------------------------------------------------------- */
 
-export let categories = [...CANONICAL_CATEGORIES]
+export let categories = []
 
 export const categorySlugs = categories.map((c) => c.slug)
 
@@ -25,13 +25,10 @@ export const popularTags = [
 
 export let products = getBootstrapProducts()
 
-export const setProductsCache = (newProducts, newCategories) => {
-  if (Array.isArray(newProducts) && newProducts.length > 0) {
-    products = newProducts
-  }
-  if (Array.isArray(newCategories) && newCategories.length > 0) {
-    categories = newCategories
-  }
+export const setProductsCache = (newProducts, newCategories, newCollections) => {
+  if (Array.isArray(newProducts)) products = newProducts
+  if (Array.isArray(newCategories)) categories = newCategories
+  if (Array.isArray(newCollections)) collections = newCollections
 }
 
 export const getCategoryCounts = (list = products) => {
@@ -102,26 +99,7 @@ export const getNewArrivals = (limit = 8, list = products) => {
 export const getDealProducts = (limit = 4, list = products) =>
   list.filter((p) => p.sale && p.oldPrice).slice(0, limit)
 
-export const collections = [
-  {
-    slug: 'electronics-gadgets',
-    title: 'Electronics & Gadgets',
-    subtitle: 'High performance work & everyday tech',
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    slug: 'watches',
-    title: 'Wearable Tech & Watches',
-    subtitle: 'Smart and luxury watches for every style',
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    slug: 'kitchen-accessories',
-    title: 'Kitchen Accessories',
-    subtitle: 'Modern cookware, essentials & kitchen gear',
-    image: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
-  },
-]
+export let collections = []
 
 /* --- Deterministic demo reviews ------------------------------------------- */
 

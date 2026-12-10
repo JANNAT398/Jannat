@@ -72,7 +72,7 @@ const QuickViewModal = ({ product, onClose }) => {
 
         <div className="grid sm:grid-cols-2 gap-6 p-6 sm:p-8">
           <div className="bg-gry rounded-xl flex items-center justify-center p-6 min-h-[260px]">
-            <img src={product.image} alt={product.name} className="max-h-64 object-contain" />
+            {product.image && <img src={product.image} alt={product.name} className="max-h-64 object-contain" />}
           </div>
 
           <div>

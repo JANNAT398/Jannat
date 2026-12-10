@@ -31,7 +31,7 @@ const Otp = () => {
   return (
     <div className="mx-[20px] lg:mx-0">
       <div className="max-w-[420px] bg-white p-6 my-10 mx-auto shadow-md">
-      <h3 className="font-pop text-[32px] font-semibold text-center">{t('verifyOtp')}</h3>
+      <h3 className="font-pop text-2xl sm:text-[32px] font-semibold text-center">{t('verifyOtp')}</h3>
       <p className="font-pop text-sm text-gray-500 text-center my-4">
         {t('enter4DigitOtp')}
       </p>

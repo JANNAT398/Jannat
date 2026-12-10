@@ -8,6 +8,7 @@ export const PAYMENT_LABELS = {
   cod: 'Cash on Delivery',
   bkash: 'bKash',
   nagad: 'Nagad',
+  bank: 'Bank transfer',
   card: 'Card / Bank',
 }
 
@@ -17,6 +18,7 @@ export const getPaymentLabel = (method, t) => {
     cod: 'codLabel',
     bkash: 'bkashLabel',
     nagad: 'nagadLabel',
+    bank: 'bankTransferLabel',
     card: 'cardLabel',
   }
   const key = keyMap[method]

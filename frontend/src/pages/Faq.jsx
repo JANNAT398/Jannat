@@ -6,6 +6,9 @@ import { useTranslation } from '../hooks/useTranslation'
 import { FAQ_BN } from '../data/siteTranslationsBn'
 import { whatsappLink } from '../config/site'
 import { FaPlus, FaMinus, FaWhatsapp } from 'react-icons/fa'
+import { useSelector } from 'react-redux'
+import { selectStoreFaqs } from '../slices/storeDataSlice'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 const faqData = [
   {
@@ -16,7 +19,7 @@ const faqData = [
   {
     question: 'What payment methods do you accept?',
     answer:
-      'We accept Cash on Delivery (COD), bKash, Nagad, Rocket, and Visa/Mastercard. All online payments are processed through secure gateways.',
+      'We accept Cash on Delivery (COD), bKash, Nagad and bank transfer. For mobile wallet or bank payments, enter your transaction or reference ID at checkout. Payment stays pending until we verify it; card and Rocket payments are not currently available.',
   },
   {
     question: 'How much is delivery and how long does it take?',
@@ -43,9 +46,12 @@ const faqData = [
 const Faq = () => {
   const [openIndex, setOpenIndex] = useState(0)
   const { t, language } = useTranslation()
+  const liveFaqs = useSelector(selectStoreFaqs)
 
   const toggleAccordion = (index) => setOpenIndex(openIndex === index ? null : index)
-  const items = language === 'bn' ? FAQ_BN : faqData
+  const items = isSupabaseCatalogConfigured
+    ? liveFaqs.map((item) => ({ question: language === 'bn' ? (item.questionBn || item.question) : item.question, answer: language === 'bn' ? (item.answerBn || item.answer) : item.answer }))
+    : language === 'bn' ? FAQ_BN : faqData
 
   useSEO({
     title: t('faqTitle'),

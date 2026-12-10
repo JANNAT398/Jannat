@@ -2,20 +2,48 @@ import { createSlice } from '@reduxjs/toolkit'
 import { getProductById } from '../data/products'
 
 const loadCart = () => {
-  try {
-    const saved = localStorage.getItem('cart')
-    if (!saved) return []
-    const parsed = JSON.parse(saved)
-    return parsed.map((item) => {
-      const fresh = getProductById(item.id)
-      return fresh ? { ...fresh, qty: item.qty } : item
-    })
-  } catch {
-    return []
+  for (const storage of [localStorage, sessionStorage]) {
+    try {
+      const saved = storage.getItem('cart')
+      if (!saved) continue
+      const parsed = JSON.parse(saved)
+      if (!Array.isArray(parsed)) continue
+      return parsed.map((item) => {
+        const fresh = getProductById(item.id)
+        return fresh ? { ...fresh, qty: Number(item.qty) || 1 } : item
+      })
+    } catch {
+      // Try the other storage location if one is unavailable or malformed.
+    }
   }
+  return []
 }
 
-const saveCart = (items) => localStorage.setItem('cart', JSON.stringify(items))
+const toStoredCartItem = ({ id, name, nameBn, brand, price, image, qty }) => ({
+  id,
+  name,
+  nameBn: nameBn || '',
+  brand: brand || '',
+  price: Number(price) || 0,
+  image: typeof image === 'string' && !image.startsWith('data:') && image.length < 1500 ? image : '',
+  qty: Math.max(1, Number(qty) || 1),
+})
+
+const saveCart = (items) => {
+  if (!items.length) {
+    try { localStorage.removeItem('cart') } catch { /* storage may be unavailable */ }
+    try { sessionStorage.removeItem('cart') } catch { /* storage may be unavailable */ }
+    return
+  }
+
+  const serialized = JSON.stringify(items.map(toStoredCartItem))
+  try {
+    localStorage.setItem('cart', serialized)
+    try { sessionStorage.removeItem('cart') } catch { /* ignore */ }
+  } catch {
+    try { sessionStorage.setItem('cart', serialized) } catch { /* Keep the in-memory cart usable. */ }
+  }
+}
 
 const cartSlice = createSlice({
   name: 'cart',

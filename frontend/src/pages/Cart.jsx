@@ -61,7 +61,7 @@ const Cart = () => {
                     className="grid grid-cols-[2fr_1fr_1fr_1fr] items-center p-4 border-t border-gray-200"
                   >
                     <div className="flex items-center gap-4">
-                      <img src={resolveProductImage(item)} alt={localized.name} className="w-14 h-14 sm:w-16 sm:h-16 object-contain bg-gray-50 rounded" />
+                      {resolveProductImage(item) && <img src={resolveProductImage(item)} alt={localized.name} className="w-14 h-14 sm:w-16 sm:h-16 object-contain bg-gray-50 rounded" />}
                       <div className="min-w-0">
                         <Link to={`/product/${item.id}`} className="font-pop font-medium text-sm sm:text-base hover:text-primary line-clamp-2">
                           {localized.name}
@@ -109,7 +109,7 @@ const Cart = () => {
                 return (
                   <div key={item.id} className="p-4 flex gap-3">
                     <Link to={`/product/${item.id}`} className="shrink-0">
-                      <img src={resolveProductImage(item)} alt={localized.name} className="w-20 h-20 object-contain bg-gray-50 rounded" />
+                      {resolveProductImage(item) && <img src={resolveProductImage(item)} alt={localized.name} className="w-20 h-20 object-contain bg-gray-50 rounded" />}
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link to={`/product/${item.id}`} className="font-pop font-medium text-sm hover:text-primary line-clamp-2">

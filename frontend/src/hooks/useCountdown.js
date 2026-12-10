@@ -1,29 +1,35 @@
 import { useEffect, useState } from "react";
 
-const useCountdown = (targetDate) => {
-  const calculateTimeLeft = () => {
-    const difference = Math.max(
-      new Date(targetDate).getTime() - Date.now(),
-      0
-    );
+const ZERO_TIME_LEFT = { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
 
-    return {
-      total: difference,
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / (1000 * 60)) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    };
+const getTimeLeft = (targetDate) => {
+  const difference = Math.max(
+    new Date(targetDate).getTime() - Date.now(),
+    0
+  );
+
+  return {
+    total: difference,
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / (1000 * 60)) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
   };
+};
 
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+const useCountdown = (targetDate) => {
+  const [timeLeft, setTimeLeft] = useState(ZERO_TIME_LEFT);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000);
+    const tick = () => setTimeLeft(getTimeLeft(targetDate));
 
-    return () => clearInterval(timer);
+    const interval = setInterval(tick, 1000);
+    const initial = setTimeout(tick, 0);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(initial);
+    };
   }, [targetDate]);
 
   return timeLeft;

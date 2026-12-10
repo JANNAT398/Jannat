@@ -7,11 +7,16 @@ import { BLOGS_BN } from '../data/siteTranslationsBn'
 import { FaCalendarAlt, FaCommentAlt, FaUser, FaRegClock, FaArrowLeft, FaWhatsapp } from 'react-icons/fa'
 import { getBlogById, blogs } from '../data/blogs'
 import { whatsappLink } from '../config/site'
+import { useSelector } from 'react-redux'
+import { selectStoreBlogs } from '../slices/storeDataSlice'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 const SingleBlog = () => {
   const { id } = useParams()
   const { t, language } = useTranslation()
-  const rawBlog = getBlogById(id)
+  const liveBlogs = useSelector(selectStoreBlogs)
+  const visibleBlogs = isSupabaseCatalogConfigured ? liveBlogs : blogs
+  const rawBlog = visibleBlogs.find((post) => Number(post.id) === Number(id)) || (!isSupabaseCatalogConfigured ? getBlogById(id) : null)
   const bn = rawBlog && language === 'bn' ? BLOGS_BN[rawBlog.id] : null
   const blog = rawBlog ? (bn ? { ...rawBlog, ...bn } : rawBlog) : null
 
@@ -24,7 +29,7 @@ const SingleBlog = () => {
   if (!blog) return <Navigate to="/blog" replace />
 
   const paragraphs = blog.content.split('\n\n')
-  const others = blogs
+  const others = visibleBlogs
     .filter((b) => b.id !== blog.id)
     .slice(0, 3)
     .map((b) => (language === 'bn' && BLOGS_BN[b.id] ? { ...b, ...BLOGS_BN[b.id] } : b))
@@ -60,11 +65,11 @@ const SingleBlog = () => {
           </span>
         </div>
 
-        <img
+        {blog.image && <img
           src={blog.image}
           alt={blog.title}
           className="w-full h-64 sm:h-80 object-cover rounded-2xl mb-8"
-        />
+        />}
 
         <article className="space-y-5">
           {paragraphs.map((para, i) => (
@@ -99,12 +104,12 @@ const SingleBlog = () => {
                 to={`/blog/${post.id}`}
                 className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg transition-all"
               >
-                <img
+                {post.image && <img
                   src={post.image}
                   alt={post.title}
                   loading="lazy"
                   className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                />}
                 <div className="p-4">
                   <h3 className="font-pop font-semibold text-sm text-gray-900 line-clamp-2 group-hover:text-primary transition-colors">
                     {post.title}

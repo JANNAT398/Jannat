@@ -3,6 +3,8 @@ import LegalPolicy from '../components/LegalPolicy'
 import { site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
 import { TERMS_SECTIONS_BN } from '../data/siteTranslationsBn'
+import { useSelector } from 'react-redux'
+import { selectStorePages } from '../slices/storeDataSlice'
 
 const UPDATED = '1 November 2026'
 
@@ -35,8 +37,8 @@ const sections = [
     body: ['We accept the following payment methods:'],
     list: [
       'Cash on Delivery (COD)',
-      'bKash, Nagad and Rocket mobile wallets',
-      'Visa and Mastercard',
+      'bKash and Nagad mobile wallets (verified manually)',
+      'Bank transfer (verified manually)',
     ],
   },
   {
@@ -72,12 +74,13 @@ const sections = [
 
 const Terms = () => {
   const { t, language } = useTranslation()
+  const cms = useSelector(selectStorePages)?.terms
   return (
     <LegalPolicy
       title={t('termsTitle')}
-      updated={language === 'bn' ? t('policyUpdatedDate') : UPDATED}
-      intro={t('termsIntro')}
-      sections={language === 'bn' ? TERMS_SECTIONS_BN : sections}
+      updated={cms?.updatedAt || (language === 'bn' ? t('policyUpdatedDate') : UPDATED)}
+      intro={cms?.intro || t('termsIntro')}
+      sections={cms?.sections?.length ? cms.sections : language === 'bn' ? TERMS_SECTIONS_BN : sections}
     />
   )
 }

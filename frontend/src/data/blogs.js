@@ -2,7 +2,7 @@
 export const blogs = [
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '18 Nov, 2026',
     comments: 24,
     author: 'FunGearBD Team',
@@ -16,7 +16,7 @@ export const blogs = [
   },
   {
     id: 2,
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '14 Nov, 2026',
     comments: 15,
     author: 'FunGearBD Team',
@@ -30,7 +30,7 @@ export const blogs = [
   },
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '09 Nov, 2026',
     comments: 31,
     author: 'FunGearBD Team',
@@ -44,7 +44,7 @@ export const blogs = [
   },
   {
     id: 4,
-    image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '03 Nov, 2026',
     comments: 19,
     author: 'FunGearBD Team',
@@ -58,7 +58,7 @@ export const blogs = [
   },
   {
     id: 5,
-    image: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '28 Oct, 2026',
     comments: 12,
     author: 'FunGearBD Team',
@@ -72,7 +72,7 @@ export const blogs = [
   },
   {
     id: 6,
-    image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
+    image: '',
     date: '21 Oct, 2026',
     comments: 9,
     author: 'FunGearBD Team',

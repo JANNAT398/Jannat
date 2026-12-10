@@ -12,25 +12,11 @@ import { HiOutlineBadgeCheck } from 'react-icons/hi'
 import { selectActiveHeroBanners } from '../../slices/storeDataSlice'
 import { HERO_BANNERS_BN } from '../../data/siteTranslationsBn'
 
-const fallbackSlides = [
-  {
-    id: 'default-1',
-    eyebrow: 'New Season Drop',
-    title: 'Gear Up With',
-    highlight: 'Pro Tech',
-    subtitle: 'Laptops, smart watches and mobile gear — 100% genuine, delivered across Bangladesh.',
-    ctaLabel: 'Shop Now',
-    ctaTo: '/shop',
-    secondaryLabel: 'View Deals',
-    secondaryTo: '/shop?sale=true',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
-  },
-]
-
 const HeroSlider = () => {
   const activeBanners = useSelector(selectActiveHeroBanners)
-  const slides = activeBanners.length > 0 ? activeBanners : fallbackSlides
+  const slides = activeBanners
   const { t, language } = useTranslation()
+  if (!slides.length) return null
 
   return (
     <section className="bg-primary relative overflow-hidden">
@@ -43,16 +29,10 @@ const HeroSlider = () => {
 
       <Container noMobileMargin>
         <Swiper
-          modules={[Autoplay, Pagination]}
-          slidesPerView={1}
-          spaceBetween={0}
-          speed={500}
+          modules={[Pagination]}
           pagination={{ clickable: true, el: '.hero-pagination' }}
-          autoplay={{ delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: false }}
+          autoplay={{ delay: 5500, disableOnInteraction: false }}
           loop={slides.length > 1}
-          resizeObserver
-          observer
-          observeParents
           className="relative z-10"
         >
           {slides.map((s, idx) => {
@@ -108,14 +88,14 @@ const HeroSlider = () => {
                   <div className="order-1 md:order-2 flex justify-center">
                     <div className="relative w-64 sm:w-80 lg:w-[26rem] aspect-square">
                       <div className="absolute inset-0 rounded-full bg-accent/20 blur-2xl" />
-                      <img
+                      {s.image && <img
                         src={s.image}
                         alt={`${title} ${highlight}`}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding="async"
                         fetchPriority={idx === 0 ? 'high' : undefined}
                         className="relative z-10 w-full h-full object-contain animate-[float_5s_ease-in-out_infinite] drop-shadow-2xl"
-                      />
+                      />}
                     </div>
                   </div>
                 </div>

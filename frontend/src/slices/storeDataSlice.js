@@ -1,15 +1,40 @@
 import { createSlice, createSelector } from '@reduxjs/toolkit'
 import { ensureSeededStorage, readStorage, STORAGE_KEYS, writeStorage } from '../services/storageService'
 import { site } from '../config/site'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
 ensureSeededStorage()
 
+const readContentCache = () => {
+  try { return JSON.parse(localStorage.getItem('fg_storefront_content_cache_v1') || 'null') || {} } catch { return {} }
+}
+const cachedContent = readContentCache()
+const cachedSiteContent = cachedContent.siteContent || {}
+
 const initialState = {
-  coupons: readStorage(STORAGE_KEYS.COUPONS, []),
-  reviews: readStorage(STORAGE_KEYS.REVIEWS, []),
-  questions: readStorage(STORAGE_KEYS.QUESTIONS, []),
-  banners: readStorage(STORAGE_KEYS.BANNERS, []),
-  settings: readStorage(STORAGE_KEYS.SETTINGS, {
+  coupons: isSupabaseCatalogConfigured ? (cachedContent.coupons || []) : readStorage(STORAGE_KEYS.COUPONS, []),
+  reviews: isSupabaseCatalogConfigured ? [] : readStorage(STORAGE_KEYS.REVIEWS, []),
+  questions: isSupabaseCatalogConfigured ? [] : readStorage(STORAGE_KEYS.QUESTIONS, []),
+  banners: isSupabaseCatalogConfigured ? [] : readStorage(STORAGE_KEYS.BANNERS, []),
+  settings: isSupabaseCatalogConfigured ? (cachedSiteContent.settings || readStorage(STORAGE_KEYS.SETTINGS, {
+    name: site.name,
+    legalName: site.legalName,
+    tagline: site.tagline,
+    shortDescription: site.shortDescription,
+    contactPhone: site.contact.phone,
+    contactEmail: site.contact.email,
+    contactAddress: site.contact.address,
+    contactHours: site.contact.hours,
+    whatsappNumber: site.whatsapp.number,
+    freeShippingThreshold: site.shipping.freeThreshold,
+    flatShippingRate: site.shipping.flatRate,
+    facebook: site.social.facebook,
+    instagram: site.social.instagram,
+    youtube: site.social.youtube,
+    tiktok: site.social.tiktok,
+    announcementBar: 'Free delivery across Bangladesh on orders over ৳3,000!',
+    maintenanceMode: false,
+  })) : readStorage(STORAGE_KEYS.SETTINGS, {
     name: site.name,
     legalName: site.legalName,
     tagline: site.tagline,
@@ -28,12 +53,32 @@ const initialState = {
     announcementBar: 'Free delivery across Bangladesh on orders over ৳3,000!',
     maintenanceMode: false,
   }),
+  blogs: isSupabaseCatalogConfigured ? (cachedContent.blogs || []) : [],
+  faqs: isSupabaseCatalogConfigured ? (cachedContent.faqs || []) : [],
+  pages: cachedSiteContent.page_content || {},
+  promoBanner: cachedSiteContent.promo_banner || null,
+  trustFeatures: cachedSiteContent.trust_features || [],
+  testimonials: cachedSiteContent.testimonials || [],
 }
 
 const storeDataSlice = createSlice({
   name: 'storeData',
   initialState,
   reducers: {
+    setStorefrontContent: (state, action) => {
+      state.banners = action.payload.banners || []
+      state.reviews = action.payload.reviews || []
+      state.questions = action.payload.questions || []
+      state.coupons = action.payload.coupons || []
+      state.blogs = action.payload.blogs || []
+      state.faqs = action.payload.faqs || []
+      const content = action.payload.siteContent || {}
+      if (content.settings) state.settings = content.settings
+      if (content.page_content) state.pages = content.page_content
+      if (content.promo_banner) state.promoBanner = content.promo_banner
+      if (content.trust_features) state.trustFeatures = content.trust_features
+      if (content.testimonials) state.testimonials = content.testimonials
+    },
     // --- Coupons ---
     incrementCouponUsage: (state, action) => {
       const code = String(action.payload || '').trim().toUpperCase()
@@ -47,9 +92,9 @@ const storeDataSlice = createSlice({
     addReview: (state, action) => {
       const review = {
         id: `rev-${Date.now()}`,
-        status: 'approved',
         createdAt: new Date().toISOString(),
         ...action.payload,
+        status: isSupabaseCatalogConfigured ? 'pending' : (action.payload.status || 'approved'),
         rating: Math.min(5, Math.max(1, Number(action.payload.rating) || 5)),
       }
       state.reviews.unshift(review)
@@ -71,6 +116,7 @@ const storeDataSlice = createSlice({
 })
 
 export const {
+  setStorefrontContent,
   incrementCouponUsage,
   addReview,
   addQuestion,
@@ -89,6 +135,12 @@ export const selectActiveHeroBanners = createSelector(
   (banners) => banners.filter((b) => b.active && b.placement === 'hero')
 )
 export const selectSiteSettings = (state) => state.storeData.settings
+export const selectStoreBlogs = (state) => state.storeData.blogs
+export const selectStoreFaqs = (state) => state.storeData.faqs
+export const selectStorePages = (state) => state.storeData.pages
+export const selectStorePromoBanner = (state) => state.storeData.promoBanner
+export const selectStoreTrustFeatures = (state) => state.storeData.trustFeatures
+export const selectStoreTestimonials = (state) => state.storeData.testimonials
 
 export const validateCouponCode = (code, subtotal, coupons = []) => {
   const clean = String(code || '').trim().toUpperCase()

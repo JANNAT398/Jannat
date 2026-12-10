@@ -64,11 +64,11 @@ const CustomerWishlist = () => {
                     to={`/product/${product.id}`}
                     className="h-36 bg-gry rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden"
                   >
-                    <img
+                    {resolveProductImage(product) && <img
                       src={resolveProductImage(product)}
                       alt={loc.name}
                       className="max-h-full max-w-full object-contain"
-                    />
+                    />}
                   </Link>
                   <p className="font-pop text-[11px] uppercase text-gray-400">{product.brand}</p>
                   <Link

@@ -9,6 +9,8 @@ import { addToCart } from '../slices/cartSlice'
 import { toggleWishlist, selectIsInWishlist } from '../slices/wishlistSlice'
 import { selectUser } from '../slices/authSlice'
 import { addQuestion, addReview, selectQuestions, selectReviews } from '../slices/storeDataSlice'
+import { submitStoreQuestion, submitStoreReview } from '../services/supabaseStorefront'
+import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 import { useFormatPrice } from '../hooks/useFormatPrice'
 import { useSEO } from '../hooks/useSEO'
 import { useTranslation } from '../hooks/useTranslation'
@@ -72,7 +74,7 @@ const Details = () => {
         ? new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
         : 'Recent',
     }))
-    return [...mapped, ...getProductReviews(product)]
+    return isSupabaseCatalogConfigured ? mapped : [...mapped, ...getProductReviews(product)]
   }, [product, allReviews, t])
 
   const productQuestions = useMemo(
@@ -106,7 +108,7 @@ const Details = () => {
   }
 
   const outOfStock = product.inStock === false || product.stock === 0
-  const images = product.images?.length ? product.images : [resolveProductImage(product)]
+  const images = (product.images?.length ? product.images : [resolveProductImage(product)]).filter(Boolean)
   const discountPercent = product.oldPrice && product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0
@@ -147,14 +149,13 @@ const Details = () => {
     toast.info(isWishlisted ? t('wishlistRemoved') : t('wishlistAdded'))
   }
 
-  const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault()
     if (!reviewForm.body.trim()) {
       toast.error(t('reviewEmptyError'))
       return
     }
-    dispatch(
-      addReview({
+    const review = {
         productId: product.id,
         productName: product.name,
         customerName: user?.name || t('guestShopper'),
@@ -163,27 +164,38 @@ const Details = () => {
         title: reviewForm.title.trim() || t('verifiedReview'),
         body: reviewForm.body.trim(),
         status: 'approved',
-      })
-    )
+      }
+    try {
+      await submitStoreReview(review)
+      dispatch(addReview(review))
+    } catch (error) {
+      toast.error(error instanceof Error ? `Could not submit review. ${error.message}` : 'Could not submit review.')
+      return
+    }
     setReviewForm({ rating: 5, title: '', body: '' })
-    toast.success(t('reviewPublished'))
+    toast.success('Review submitted for approval.')
   }
 
-  const handleQuestionSubmit = (e) => {
+  const handleQuestionSubmit = async (e) => {
     e.preventDefault()
     if (!questionForm.question.trim()) {
       toast.error(t('questionEmptyError'))
       return
     }
-    dispatch(
-      addQuestion({
+    const question = {
         productId: product.id,
         productName: product.name,
         customerName: questionForm.name.trim() || user?.name || t('guestShopper'),
         customerEmail: user?.email || '',
         question: questionForm.question.trim(),
-      })
-    )
+      }
+    try {
+      await submitStoreQuestion(question)
+      dispatch(addQuestion(question))
+    } catch (error) {
+      toast.error(error instanceof Error ? `Could not submit question. ${error.message}` : 'Could not submit question.')
+      return
+    }
     setQuestionForm({ name: '', question: '' })
     setShowQuestionForm(false)
     toast.success(t('questionSubmittedMsg'))
@@ -230,7 +242,7 @@ const Details = () => {
                 </span>
               )}
               <div className="aspect-square flex items-center justify-center p-8 sm:p-12 overflow-hidden">
-                <img
+                {images[activeImage] ? <img
                   src={images[activeImage]}
                   alt={productName}
                   className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out"
@@ -238,7 +250,10 @@ const Details = () => {
                     transform: zoom.active ? 'scale(2)' : 'scale(1)',
                     transformOrigin: `${zoom.x}% ${zoom.y}%`,
                   }}
-                />
+                /> : <div className="flex flex-col items-center justify-center gap-3 text-gray-300" aria-label="Product image unavailable">
+                  <span className="text-6xl">◈</span>
+                  <span className="font-pop text-xs">FunGearBD</span>
+                </div>}
               </div>
               <span className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white/90 text-gray-600 text-[11px] font-pop px-2.5 py-1 rounded-full shadow-sm">
                 <FiZoomIn size={12} /> {t('hoverToZoom')}

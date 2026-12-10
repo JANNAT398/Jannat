@@ -3,11 +3,8 @@ import { useSelector } from 'react-redux'
 import Container from './layout/Container'
 import Logo from './Logo'
 import cod from '../assets/images/payment/COD.webp'
-import visa from '../assets/images/payment/visa.webp'
-import mastercard from '../assets/images/payment/mastercard.webp'
 import bkesh from '../assets/images/payment/bkesh.webp'
 import nagad from '../assets/images/payment/nagad.webp'
-import rocket from '../assets/images/payment/rocket.webp'
 import { Link } from 'react-router'
 import { FaFacebookF, FaInstagram, FaYoutube, FaTiktok, FaMapMarkerAlt, FaEnvelope, FaPhoneAlt, FaWhatsapp } from 'react-icons/fa'
 import { site, whatsappLink } from '../config/site'
@@ -15,7 +12,7 @@ import { categories as fallbackCategories } from '../data/products'
 import { selectProductCategories } from '../slices/productSlice'
 import { selectSiteSettings } from '../slices/storeDataSlice'
 import { useTranslation } from '../hooks/useTranslation'
-import { getLocalizedCategoryName, PAYMENT_METHOD_BN } from '../data/siteTranslationsBn'
+import { getLocalizedCategoryName } from '../data/siteTranslationsBn'
 
 const socials = [
   { href: "https://www.facebook.com/fungearbd.official", icon: FaFacebookF, label: 'Facebook' },
@@ -23,11 +20,20 @@ const socials = [
   { href: site.social.youtube, icon: FaYoutube, label: 'YouTube' },
   { href: site.social.tiktok, icon: FaTiktok, label: 'TikTok' },
 ]
+const paymentLogos = { cod, bkash: bkesh, nagad }
 
 const Footer = () => {
   const dynamicCategories = useSelector(selectProductCategories)
   const settings = useSelector(selectSiteSettings)
   const { t, language } = useTranslation()
+  const paymentMethods = (settings?.paymentMethods?.length
+    ? settings.paymentMethods
+    : [
+        { id: 'cod', name: 'Cash on Delivery', enabled: true },
+        { id: 'bkash', name: 'bKash', enabled: true },
+        { id: 'nagad', name: 'Nagad', enabled: true },
+        { id: 'bank', name: 'Bank transfer', enabled: true },
+      ]).filter((method) => method.enabled && ['cod', 'bkash', 'nagad', 'bank'].includes(method.id))
   const displayCategories = dynamicCategories?.length > 0 ? dynamicCategories : fallbackCategories
   const contactPhone = settings?.contactPhone || site.contact.phone
   const contactEmail = settings?.contactEmail || site.contact.email
@@ -166,12 +172,9 @@ const Footer = () => {
               © {new Date().getFullYear()} {site.name}. {t('allRightsReservedFull')}
             </p>
             <div className="flex items-center justify-center gap-1.5 flex-wrap mt-4">
-              <img src={cod} alt="Cash on Delivery" className="h-10 w-16 object-contain" />
-              <img src={visa} alt="Visa" className="h-10 w-16 object-contain" />
-              <img src={mastercard} alt="Mastercard" className="h-9 rounded-s bg-white w-16 object-contain" />
-              <img src={bkesh} alt="bKash" className="h-10 w-16 object-contain" />
-              <img src={nagad} alt="Nagad" className="h-10 w-16 object-contain" />
-              <img src={rocket} alt="Rocket" className="h-10 w-16 object-contain" />
+              {paymentMethods.map((method) => paymentLogos[method.id]
+                ? <img key={method.id} src={paymentLogos[method.id]} alt={method.name} className="h-10 w-16 object-contain" />
+                : <span key={method.id} className="px-2.5 py-1.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-semibold text-white/80">{method.name}</span>)}
             </div>
           </div>
         </Container>

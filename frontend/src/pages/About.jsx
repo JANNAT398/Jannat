@@ -1,20 +1,18 @@
 import React from 'react'
 import { Link } from 'react-router'
 import Container from '../components/layout/Container'
-import { site } from '../config/site'
 import { useSEO } from '../hooks/useSEO'
 import { useTranslation } from '../hooks/useTranslation'
 import {
   FaTruck, FaShieldAlt, FaUndoAlt, FaHeadset, FaCheckCircle,
   FaBullseye, FaEye, FaHeart,
 } from 'react-icons/fa'
-
-const imgStore = 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=800&q=80'
-const imgLogistics = 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80'
-const imgCustomer = 'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=800&q=80'
+import { useSelector } from 'react-redux'
+import { selectStorePages } from '../slices/storeDataSlice'
 
 const About = () => {
   const { t } = useTranslation()
+  const page = useSelector(selectStorePages)?.about || {}
 
   useSEO({
     title: t('aboutUs'),
@@ -43,27 +41,23 @@ const About = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
             <span className="inline-block bg-accent/20 text-accent-dark text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full font-pop mb-4">
-              {t('aboutBadge')}
+              {page.badge || t('aboutBadge')}
             </span>
             <h1 className="font-pop text-3xl sm:text-4xl font-bold text-primary leading-tight mb-5">
-              {t('aboutHeroTitle')}
+              {page.heroTitle || t('aboutHeroTitle')}
             </h1>
             <p className="font-pop text-gray-600 leading-relaxed mb-4">
-              {t('aboutHeroP1')}
+              {page.heroParagraph1 || t('aboutHeroP1')}
             </p>
             <p className="font-pop text-gray-600 leading-relaxed mb-8">
-              {t('aboutHeroP2')}
+              {page.heroParagraph2 || t('aboutHeroP2')}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/shop" className="btn-primary px-7 py-3 text-sm">{t('shopNow')}</Link>
               <Link to="/contact" className="btn-outline px-7 py-3 text-sm">{t('contactUs')}</Link>
             </div>
           </div>
-          <img
-            src={imgStore}
-            alt={`${site.name} store`}
-            className="rounded-2xl w-full h-72 sm:h-96 object-cover shadow-lg"
-          />
+          {page.heroImage ? <img src={page.heroImage} alt="" className="rounded-2xl w-full h-72 sm:h-96 object-cover" /> : <div className="rounded-2xl w-full h-72 sm:h-96 bg-gry" aria-hidden="true" />}
         </div>
       </Container>
 
@@ -87,18 +81,14 @@ const About = () => {
       {/* Story */}
       <Container className="py-14 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          <img
-            src={imgLogistics}
-            alt={t('ourStory')}
-            className="rounded-2xl w-full h-72 sm:h-80 object-cover"
-          />
+          {page.storyImage ? <img src={page.storyImage} alt="" className="rounded-2xl w-full h-72 sm:h-80 object-cover" /> : <div className="rounded-2xl w-full h-72 sm:h-80 bg-gry" aria-hidden="true" />}
           <div>
-            <h2 className="font-pop text-2xl sm:text-3xl font-bold mb-4">{t('ourStory')}</h2>
+            <h2 className="font-pop text-2xl sm:text-3xl font-bold mb-4">{page.storyTitle || t('ourStory')}</h2>
             <p className="font-pop text-gray-600 leading-relaxed mb-4">
-              {t('storyP1')}
+              {page.storyParagraph1 || t('storyP1')}
             </p>
             <p className="font-pop text-gray-600 leading-relaxed">
-              {t('storyP2')}
+              {page.storyParagraph2 || t('storyP2')}
             </p>
           </div>
         </div>
@@ -114,7 +104,7 @@ const About = () => {
               </span>
               <h3 className="font-pop text-xl font-bold mb-3">{t('ourMission')}</h3>
               <p className="font-pop text-gray-600 leading-relaxed text-sm">
-                {t('missionDesc')}
+                {page.mission || t('missionDesc')}
               </p>
             </div>
             <div className="bg-white rounded-2xl p-8 border border-gray-100">
@@ -123,7 +113,7 @@ const About = () => {
               </span>
               <h3 className="font-pop text-xl font-bold mb-3">{t('ourVision')}</h3>
               <p className="font-pop text-gray-600 leading-relaxed text-sm">
-                {t('visionDesc')}
+                {page.vision || t('visionDesc')}
               </p>
             </div>
           </div>
@@ -158,13 +148,13 @@ const About = () => {
                 {t('whyChooseUs')}
               </h2>
               <ul className="space-y-3">
-                {[
+                {(page.whyPoints?.length ? page.whyPoints : [
                   t('whyPoint1'),
                   t('whyPoint2'),
                   t('whyPoint3'),
                   t('whyPoint4'),
                   t('whyPoint5'),
-                ].map((point) => (
+                ]).map((point) => (
                   <li key={point} className="flex items-start gap-3 text-white/85 font-pop text-sm">
                     <FaCheckCircle className="text-accent mt-0.5 shrink-0" size={15} />
                     {point}
@@ -175,11 +165,7 @@ const About = () => {
                 {t('exploreStore')}
               </Link>
             </div>
-            <img
-              src={imgCustomer}
-              alt="Happy customer"
-              className="rounded-2xl w-full h-72 sm:h-96 object-cover"
-            />
+            <div className="rounded-2xl w-full h-72 sm:h-96 bg-primary-light/20" aria-hidden="true" />
           </div>
         </Container>
       </div>

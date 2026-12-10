@@ -65,11 +65,11 @@ const CustomerCart = () => {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-gray-200"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <img
+                    {resolveProductImage(item) && <img
                       src={resolveProductImage(item)}
                       alt={loc.name}
                       className="w-16 h-16 object-contain bg-gry rounded-lg p-1.5 shrink-0"
-                    />
+                    />}
                     <div className="min-w-0">
                       <Link
                         to={`/product/${item.id}`}

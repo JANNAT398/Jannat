@@ -3,6 +3,8 @@ import LegalPolicy from '../components/LegalPolicy'
 import { site } from '../config/site'
 import { useTranslation } from '../hooks/useTranslation'
 import { RETURN_SECTIONS_BN } from '../data/siteTranslationsBn'
+import { useSelector } from 'react-redux'
+import { selectStorePages } from '../slices/storeDataSlice'
 
 const UPDATED = '1 November 2026'
 
@@ -72,12 +74,13 @@ const sections = [
 
 const ReturnRefund = () => {
   const { t, language } = useTranslation()
+  const cms = useSelector(selectStorePages)?.returnRefund
   return (
     <LegalPolicy
       title={t('returnRefundTitle')}
-      updated={language === 'bn' ? t('policyUpdatedDate') : UPDATED}
-      intro={t('returnRefundIntro')}
-      sections={language === 'bn' ? RETURN_SECTIONS_BN : sections}
+      updated={cms?.updatedAt || (language === 'bn' ? t('policyUpdatedDate') : UPDATED)}
+      intro={cms?.intro || t('returnRefundIntro')}
+      sections={cms?.sections?.length ? cms.sections : language === 'bn' ? RETURN_SECTIONS_BN : sections}
     />
   )
 }

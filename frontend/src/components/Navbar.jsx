@@ -3,7 +3,7 @@ import Container from '../components/layout/Container'
 import { Link, NavLink } from 'react-router'
 import { useSelector } from 'react-redux'
 import { FaBars, FaAngleDown, FaPhone } from 'react-icons/fa'
-import { useOutsideClick } from '../hooks/useOutsideClick '
+import { useOutsideClick } from '../hooks/useOutsideClick'
 import { selectProductCategories } from '../slices/productSlice'
 import { categories as fallbackCategories } from '../data/products'
 import { site } from '../config/site'
@@ -59,7 +59,7 @@ const CategoriesDropdown = ({ categories, onNavigate, label, language }) => {
   return (
     <div
       ref={ref}
-      className="relative h-full w-[220px] sm:w-[240px] md:w-[205px] lg:w-[240px] shrink-0"
+      className="relative h-full w-[180px] min-[360px]:w-[220px] sm:w-[240px] md:w-[205px] lg:w-[240px] shrink-0"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >

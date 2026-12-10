@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import Container from '../components/layout/Container'
 import { selectCartItems, selectCartTotal, clearCart } from '../slices/cartSlice'
 import { addOrder } from '../slices/orderSlice'
+import { submitStoreOrder } from '../services/supabaseStorefront'
 import { selectUser, selectUserAddresses } from '../slices/authSlice'
 import { decrementStockAfterOrder } from '../slices/productSlice'
 import {
@@ -49,12 +50,15 @@ const Checkout = () => {
   const settings = useSelector(selectSiteSettings)
 
   const paymentMethods = [
-    { value: 'cod', label: t('codLabel'), note: t('codNote') },
-    { value: 'bkash', label: t('bkashLabel'), note: t('bkashNote') },
-    { value: 'nagad', label: t('nagadLabel'), note: t('nagadNote') },
-    { value: 'card', label: t('cardLabel'), note: t('cardNote') },
-  ]
-
+    { id: 'cod', name: t('codLabel'), note: t('codNote'), enabled: true },
+    { id: 'bkash', name: t('bkashLabel'), note: t('bkashNote'), accountHint: '+880 1607-084793', enabled: true },
+    { id: 'nagad', name: t('nagadLabel'), note: t('nagadNote'), accountHint: '+880 1607-084793', enabled: true },
+    { id: 'bank', name: t('bankTransferLabel'), note: t('bankTransferNote'), accountHint: 'Premier Bank PLC.\nAccount Name: MD AZHARUL ISLAM\nAccount Number: 01490212100006295\nBranch: Khilkhet Bot Tala Sub-Branch\nRouting Number: 235261777', enabled: true },
+  ].map((fallback) => {
+    const saved = settings?.paymentMethods?.find((method) => method.id === fallback.id)
+    return saved ? { ...fallback, ...saved } : fallback
+  }).filter((method) => method.enabled)
+  if (!paymentMethods.length) paymentMethods.push({ id: 'cod', name: t('codLabel'), note: t('codNote'), enabled: true })
   const freeThreshold = Number(settings?.freeShippingThreshold ?? 3000)
   const flatRate = Number(settings?.flatShippingRate ?? 80)
   const shipping = total >= freeThreshold ? 0 : flatRate
@@ -64,6 +68,14 @@ const Checkout = () => {
   const [couponInput, setCouponInput] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState(null)
   const [placedGuestOrder, setPlacedGuestOrder] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [paymentReference, setPaymentReference] = useState('')
+  const [paymentSender, setPaymentSender] = useState('')
+  const [paymentDialogOpen, setPaymentDialogOpen] = useState(false)
+  const [paymentDialogError, setPaymentDialogError] = useState('')
+  const selectedPayment = paymentMethods.some((method) => method.id === form.payment)
+    ? form.payment
+    : paymentMethods[0].id
 
   const discount = useMemo(() => {
     if (!appliedCoupon) return 0
@@ -86,6 +98,11 @@ const Checkout = () => {
             <p>{t('trackingId')}: <span className="font-semibold text-primary">{placedGuestOrder.trackingNumber}</span></p>
             <p>{t('total')}: <span className="font-bold">{formatPrice(placedGuestOrder.total)}</span></p>
           </div>
+          {placedGuestOrder.payment !== 'cod' && (
+            <p className="text-xs text-amber-700 mb-6">
+              {t('paymentPendingReference', { reference: placedGuestOrder.transactionId || '—' })}
+            </p>
+          )}
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/shop" className="btn-primary px-6 py-2.5 text-sm">
               {t('continueShopping')}
@@ -143,6 +160,10 @@ const Checkout = () => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     setErrors((prev) => ({ ...prev, [name]: '' }))
+    if (name === 'payment' && value !== 'cod') {
+      setPaymentDialogError('')
+      setPaymentDialogOpen(true)
+    }
   }
 
   const validate = () => {
@@ -159,14 +180,27 @@ const Checkout = () => {
     return Object.keys(next).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (isSubmitting) return
     if (!validate()) {
       toast.error(t('errFixFields'))
       return
     }
-    const orderId = `ORD-${Date.now().toString().slice(-6)}`
+    const orderId = `ORD-${crypto.randomUUID()}`
     const trackingNumber = `SF-BD-${Math.floor(100000 + Math.random() * 900000)}`
+    // Cart entries contain the full product record. Some dashboard-uploaded
+    // images are base64 data URLs, which can make a checkout request enormous.
+    // Orders only need a compact product snapshot for the customer and admin.
+    const orderItems = items.map((item) => ({
+      id: item.id,
+      name: item.name || '',
+      nameBn: item.nameBn || '',
+      brand: item.brand || '',
+      price: Number(item.price || 0),
+      qty: Number(item.qty || 1),
+      image: typeof item.image === 'string' && !item.image.startsWith('data:') ? item.image : '',
+    }))
     const order = {
       id: orderId,
       userId: user?.id || null,
@@ -176,15 +210,17 @@ const Checkout = () => {
       date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       status: 'Pending',
       trackingNumber,
-      items: items.map((i) => ({ ...i })),
+      items: orderItems,
       subtotal: total,
       discount,
       couponCode: appliedCoupon?.code || '',
       shippingFee: shipping,
       total: grandTotal,
-      payment: form.payment,
-      paymentStatus: form.payment === 'cod' ? 'Pending' : 'Paid',
-      shipping: form,
+      payment: selectedPayment,
+      transactionId: paymentReference.trim() || undefined,
+      paymentSender: paymentSender.trim() || undefined,
+      paymentStatus: 'Pending',
+      shipping: { ...form, paymentSender: paymentSender.trim() },
       timeline: [
         {
           status: 'Pending',
@@ -194,6 +230,14 @@ const Checkout = () => {
       ],
     }
 
+    setIsSubmitting(true)
+    try {
+      await submitStoreOrder(order)
+    } catch (error) {
+      toast.error(error instanceof Error ? `Order could not be saved. Please try again. ${error.message}` : 'Order could not be saved. Please try again.')
+      setIsSubmitting(false)
+      return
+    }
     dispatch(addOrder(order))
     dispatch(decrementStockAfterOrder(items))
     if (appliedCoupon?.code) {
@@ -207,6 +251,7 @@ const Checkout = () => {
     } else {
       setPlacedGuestOrder(order)
     }
+    setIsSubmitting(false)
   }
 
   const fieldClass = (name) => `${errors[name] ? 'fromInput !border-red-400' : 'fromInput'}`
@@ -271,26 +316,28 @@ const Checkout = () => {
           <div className="space-y-3">
             {paymentMethods.map((method) => (
               <label
-                key={method.value}
+                key={method.id}
                 className={`flex items-start gap-3 border rounded-xl p-3.5 cursor-pointer transition-colors ${
-                  form.payment === method.value ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
+                  selectedPayment === method.id ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
                 <input
                   type="radio"
                   name="payment"
-                  value={method.value}
-                  checked={form.payment === method.value}
+                  value={method.id}
+                  checked={selectedPayment === method.id}
                   onChange={handleChange}
                   className="mt-1 accent-primary"
                 />
                 <span className="font-pop">
-                  <span className="block text-sm font-semibold text-gray-800">{method.label}</span>
+                  <span className="block text-sm font-semibold text-gray-800">{method.name}</span>
                   <span className="block text-xs text-gray-500">{method.note}</span>
+                  {method.id !== 'cod' && <span className="block mt-1 text-[11px] text-primary">Tap to view payment details. You may also submit without them.</span>}
                 </span>
               </label>
             ))}
           </div>
+          {selectedPayment !== 'cod' && <p className="text-xs text-gray-500">Payment reference and sender account are optional. You can submit the order now and pay or share the details later.</p>}
         </div>
 
         <div className="w-full lg:w-96 shrink-0">
@@ -301,7 +348,7 @@ const Checkout = () => {
                 const localized = getLocalizedProduct(item, language)
                 return (
                   <div key={item.id} className="flex items-center gap-3 font-pop text-sm">
-                    <img src={resolveProductImage(item)} alt={localized.name} className="w-11 h-11 object-contain bg-white rounded border border-gray-100" />
+                    {resolveProductImage(item) && <img src={resolveProductImage(item)} alt={localized.name} className="w-11 h-11 object-contain bg-white rounded border border-gray-100" />}
                     <div className="flex-1 min-w-0">
                       <p className="line-clamp-1 text-gray-700">{localized.name}</p>
                       <p className="text-xs text-gray-400">{t('qtyShort')} {item.qty}</p>
@@ -372,14 +419,52 @@ const Checkout = () => {
             </div>
             <button
               type="submit"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
               className="w-full bg-primary text-white py-3 rounded-full font-pop text-sm font-semibold mt-6 hover:bg-primary-dark transition-colors"
             >
-              {t('placeOrder')}
+              {isSubmitting
+                ? (language === 'bn' ? 'অর্ডার পাঠানো হচ্ছে…' : 'Submitting order…')
+                : t('placeOrder')}
             </button>
             <p className="text-xs text-gray-400 text-center mt-3">{t('secureCheckout')}</p>
           </div>
         </div>
       </form>
+      {paymentDialogOpen && selectedPayment !== 'cod' && (() => {
+        const method = paymentMethods.find((item) => item.id === selectedPayment)
+        return (
+          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" role="presentation">
+            <section className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title">
+              <h2 id="payment-dialog-title" className="font-pop text-lg font-bold text-gray-900">{method?.name} payment details</h2>
+              <p className="mt-1 text-xs text-gray-500">Order total: {formatPrice(grandTotal)}. You may enter your payment details now or skip this step.</p>
+              {method?.accountHint && <div className="mt-4 rounded-xl border border-primary/15 bg-primary/5 p-3.5 text-sm text-gray-800 whitespace-pre-line">{method.accountHint}</div>}
+              <div className="mt-4 space-y-3">
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-gray-700">Transaction ID / bank reference</span>
+                  <input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} maxLength={100} autoComplete="off" placeholder="Enter transaction/reference ID" className="fromInput" />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-gray-700">Number/account you paid from</span>
+                  <input value={paymentSender} onChange={(event) => setPaymentSender(event.target.value)} maxLength={80} autoComplete="tel" placeholder="Your bKash/Nagad number or bank account name" className="fromInput" />
+                </label>
+                {paymentDialogError && <p className="text-xs text-red-600" role="alert">{paymentDialogError}</p>}
+              </div>
+              <div className="mt-5 flex flex-col-reverse sm:flex-row justify-end gap-2">
+                <button type="button" onClick={() => { setPaymentReference(''); setPaymentSender(''); setPaymentDialogError(''); setPaymentDialogOpen(false) }} className="btn-secondary justify-center">Skip payment details</button>
+                <button type="button" onClick={() => {
+                  if (!paymentReference.trim() || !paymentSender.trim()) {
+                    setPaymentDialogError('Enter both the transaction/reference ID and the account or number you paid from, or skip this step.')
+                    return
+                  }
+                  setPaymentDialogError('')
+                  setPaymentDialogOpen(false)
+                }} className="btn-primary justify-center">Save payment details</button>
+              </div>
+            </section>
+          </div>
+        )
+      })()}
     </Container>
   )
 }
