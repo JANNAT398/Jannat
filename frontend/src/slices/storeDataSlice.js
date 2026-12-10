@@ -1,5 +1,5 @@
 import { createSlice, createSelector } from '@reduxjs/toolkit'
-import { ensureSeededStorage, readStorage, STORAGE_KEYS, writeStorage } from '../services/storageService'
+import { ensureSeededStorage, readStorage, STORAGE_KEYS, writeStorage, DEFAULT_HERO_BANNERS } from '../services/storageService'
 import { site } from '../config/site'
 import { isSupabaseCatalogConfigured } from '../services/supabaseProducts'
 
@@ -132,7 +132,13 @@ export const selectApprovedReviewsByProduct = (productId) => (state) =>
 export const selectBanners = (state) => state.storeData.banners
 export const selectActiveHeroBanners = createSelector(
   (state) => state.storeData.banners,
-  (banners) => banners.filter((b) => b.active && b.placement === 'hero')
+  (banners) => {
+    const active = banners.filter((b) => b.active && b.placement === 'hero')
+    if (active.length >= 3) return active
+    const ids = new Set(active.map((b) => b.id))
+    const fillers = DEFAULT_HERO_BANNERS.filter((b) => b.active && !ids.has(b.id))
+    return [...active, ...fillers].slice(0, 3)
+  }
 )
 export const selectSiteSettings = (state) => state.storeData.settings
 export const selectStoreBlogs = (state) => state.storeData.blogs

@@ -29,7 +29,7 @@ const HeroSlider = () => {
 
       <Container noMobileMargin>
         <Swiper
-          modules={[Pagination]}
+          modules={[Autoplay, Pagination]}
           pagination={{ clickable: true, el: '.hero-pagination' }}
           autoplay={{ delay: 5500, disableOnInteraction: false }}
           loop={slides.length > 1}

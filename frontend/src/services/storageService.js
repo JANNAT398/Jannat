@@ -64,6 +64,52 @@ const formatDisplayDate = (iso) =>
     year: 'numeric',
   })
 
+/** Default hero banners used when no (or fewer than three) are configured. */
+export const DEFAULT_HERO_BANNERS = [
+  {
+    id: 'bnr-1',
+    placement: 'hero',
+    eyebrow: 'New Season Drop',
+    title: 'Gear Up With',
+    highlight: 'Pro Tech',
+    subtitle: 'Laptops, smart watches and mobile gear — 100% genuine, delivered across Bangladesh.',
+    ctaLabel: 'Shop Now',
+    ctaTo: '/shop',
+    secondaryLabel: 'View Deals',
+    secondaryTo: '/shop?sale=true',
+    image: '',
+    active: true,
+  },
+  {
+    id: 'bnr-2',
+    placement: 'hero',
+    eyebrow: 'Mega Deal Week',
+    title: 'Save Up To',
+    highlight: '45% Off',
+    subtitle: 'Limited-time discounts on our best-rated gadgets, laptops and accessories.',
+    ctaLabel: 'Explore Deals',
+    ctaTo: '/shop?sale=true',
+    secondaryLabel: 'Best Sellers',
+    secondaryTo: '/shop',
+    image: '',
+    active: true,
+  },
+  {
+    id: 'bnr-3',
+    placement: 'hero',
+    eyebrow: 'Mobile & Accessories',
+    title: 'Power That',
+    highlight: 'Keeps Up',
+    subtitle: 'Fast chargers, phone cases and smart accessories designed for your day.',
+    ctaLabel: 'Browse Gadgets',
+    ctaTo: '/shop?category=electronics-gadgets',
+    secondaryLabel: 'All Products',
+    secondaryTo: '/shop',
+    image: '',
+    active: true,
+  },
+]
+
 /**
  * Seeds initial realistic collections once so Customer & Admin dashboards
  * share real, interconnected records on first launch.
@@ -459,51 +505,6 @@ export const ensureSeededStorage = () => {
     },
   ]
 
-  const banners = [
-    {
-      id: 'bnr-1',
-      placement: 'hero',
-      eyebrow: 'New Season Drop',
-      title: 'Gear Up With',
-      highlight: 'Pro Tech',
-      subtitle: 'Laptops, smart watches and mobile gear — 100% genuine, delivered across Bangladesh.',
-      ctaLabel: 'Shop Now',
-      ctaTo: '/shop',
-      secondaryLabel: 'View Deals',
-      secondaryTo: '/shop?sale=true',
-      image: '',
-      active: true,
-    },
-    {
-      id: 'bnr-2',
-      placement: 'hero',
-      eyebrow: 'Mega Deal Week',
-      title: 'Save Up To',
-      highlight: '45% Off',
-      subtitle: 'Limited-time discounts on our best-rated gadgets, laptops and accessories.',
-      ctaLabel: 'Explore Deals',
-      ctaTo: '/shop?sale=true',
-      secondaryLabel: 'Best Sellers',
-      secondaryTo: '/shop',
-      image: '',
-      active: true,
-    },
-    {
-      id: 'bnr-3',
-      placement: 'hero',
-      eyebrow: 'Mobile & Accessories',
-      title: 'Power That',
-      highlight: 'Keeps Up',
-      subtitle: 'Fast chargers, phone cases and smart accessories designed for your day.',
-      ctaLabel: 'Browse Gadgets',
-      ctaTo: '/shop?category=electronics-gadgets',
-      secondaryLabel: 'All Products',
-      secondaryTo: '/shop',
-      image: '',
-      active: true,
-    },
-  ]
-
   const settings = {
     name: site.name,
     legalName: site.legalName,
@@ -531,7 +532,7 @@ export const ensureSeededStorage = () => {
   }
   writeStorage(KEYS.COUPONS, coupons)
   writeStorage(KEYS.REVIEWS, reviews)
-  writeStorage(KEYS.BANNERS, banners)
+  writeStorage(KEYS.BANNERS, DEFAULT_HERO_BANNERS)
   writeStorage(KEYS.SETTINGS, settings)
   writeStorage(KEYS.SEEDED, true)
 }
