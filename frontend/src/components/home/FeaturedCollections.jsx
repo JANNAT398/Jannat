@@ -55,7 +55,7 @@ const FeaturedCollections = () => {
         })}
       </div>}
       {featuredProducts.length > 0 && (
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {featuredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       )}

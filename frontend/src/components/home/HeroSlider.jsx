@@ -19,7 +19,7 @@ const HeroSlider = () => {
   if (!slides.length) return null
 
   return (
-    <section className="bg-primary relative overflow-hidden">
+    <section className="w-full bg-primary relative overflow-hidden">
       <div
         className="absolute inset-0 opacity-[0.07] pointer-events-none"
         style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #FFC928 1px, transparent 0)', backgroundSize: '28px 28px' }}
@@ -27,7 +27,7 @@ const HeroSlider = () => {
       <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-accent/10 blur-3xl" />
       <div className="absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-primary-light/40 blur-3xl" />
 
-      <Container noMobileMargin>
+      <Container>
         <Swiper
           modules={[Autoplay, Pagination]}
           pagination={{ clickable: true, el: '.hero-pagination' }}
@@ -51,11 +51,11 @@ const HeroSlider = () => {
                     <span className="inline-flex items-center gap-2 bg-accent/15 text-accent border border-accent/30 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wider">
                       <HiOutlineBadgeCheck /> {eyebrow}
                     </span>
-                    <h1 className="font-pop font-extrabold text-3xl sm:text-4xl lg:text-5xl xl:text-[56px] leading-[1.1] text-white mt-5">
+                    <h1 className="font-pop font-extrabold text-display text-white mt-5">
                       {title}{' '}
                       <span className="text-accent">{highlight}</span>
                     </h1>
-                    <p className="font-pop text-white/70 text-sm sm:text-base mt-4 max-w-lg mx-auto md:mx-0 leading-relaxed">
+                    <p className="font-pop text-white/70 text-lead mt-4 max-w-lg mx-auto md:mx-0">
                       {subtitle}
                     </p>
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-7">
@@ -86,7 +86,7 @@ const HeroSlider = () => {
                   </div>
 
                   <div className="order-1 md:order-2 flex justify-center">
-                    <div className="relative w-64 sm:w-80 lg:w-[26rem] aspect-square">
+                    <div className="relative w-full max-w-[16rem] sm:max-w-[20rem] lg:max-w-[26rem] aspect-square">
                       <div className="absolute inset-0 rounded-full bg-accent/20 blur-2xl" />
                       {s.image && <img
                         src={s.image}

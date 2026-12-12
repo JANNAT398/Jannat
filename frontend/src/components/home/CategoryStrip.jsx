@@ -39,7 +39,7 @@ const CategoryStrip = () => {
         align="center"
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {displayCategories.map((cat) => {
           const catName = getLocalizedCategoryName(cat.slug, cat.name, language)
           const CategoryIcon = categoryIcons[cat.slug] || FaTh

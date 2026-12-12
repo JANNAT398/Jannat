@@ -12,11 +12,11 @@ const ProductSection = ({ eyebrow, title, subtitle, products, viewAll, onQuickVi
   const gridCols = {
     3: 'sm:grid-cols-2 lg:grid-cols-3',
     4: 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
-    5: 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5',
+    5: 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
   }
 
   return (
-    <section className={tone === 'tint' ? 'bg-gry' : ''}>
+    <section className={`w-full ${tone === 'tint' ? 'bg-gry' : ''}`}>
       <Container className="py-10 sm:py-14">
         <SectionHeader eyebrow={eyebrow} title={title} subtitle={subtitle} viewAll={viewAll} align="center" />
 

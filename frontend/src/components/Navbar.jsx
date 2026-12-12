@@ -31,7 +31,7 @@ const NavDropdown = ({ label, links }) => {
         <FaAngleDown className="text-[10px]" />
       </button>
       {open && (
-        <div className="absolute left-0 top-full bg-white text-gray-800 py-2 rounded-b-lg shadow-xl border-t-2 border-accent min-w-[200px] z-50">
+        <div className="absolute right-0 top-full bg-white text-gray-800 py-2 rounded-b-lg shadow-xl border-t-2 border-accent min-w-[200px] z-50">
           <ul>
             {links.map(({ to, label: linkLabel }) => (
               <li key={to}>
@@ -59,7 +59,7 @@ const CategoriesDropdown = ({ categories, onNavigate, label, language }) => {
   return (
     <div
       ref={ref}
-      className="relative h-full w-[180px] min-[360px]:w-[220px] sm:w-[240px] md:w-[205px] lg:w-[240px] shrink-0"
+      className="relative h-full w-[170px] min-[400px]:w-[210px] sm:w-[230px] md:w-[205px] lg:w-[240px] shrink-0"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
@@ -139,8 +139,8 @@ const Navbar = () => {
     }`
 
   return (
-    <div className="bg-[#10265B] text-white shadow-md">
-      <Container noMobileMargin className="px-0">
+    <div className="w-full bg-[#10265B] text-white shadow-md">
+      <Container>
         <div className="flex items-stretch w-full h-14 lg:h-16">
           {/* All Categories (always visible) */}
           <CategoriesDropdown
@@ -178,7 +178,7 @@ const Navbar = () => {
           {/* Tablet & Desktop phone number */}
           <a
             href={site.contact.phoneHref}
-            className="hidden md:flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-4 text-xs lg:text-sm font-medium text-white/90 hover:text-accent transition-colors font-pop whitespace-nowrap shrink-0"
+            className="hidden lg:flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-4 text-xs lg:text-sm font-medium text-white/90 hover:text-accent transition-colors font-pop whitespace-nowrap shrink-0"
           >
             <FaPhone className="text-accent text-[11px] lg:text-xs shrink-0" />
             <span>{site.contact.phone}</span>
@@ -202,7 +202,7 @@ const Navbar = () => {
         <div className="fixed inset-0 bg-black/60 z-50 md:hidden">
           <div
             ref={dropdownRefMobileMenu}
-            className="fixed top-0 left-0 h-full w-[280px] sm:w-[320px] bg-white text-gray-800 p-5 overflow-y-auto shadow-2xl flex flex-col justify-between"
+            className="fixed top-0 left-0 h-full w-[85vw] max-w-[320px] bg-white text-gray-800 p-5 overflow-y-auto shadow-2xl flex flex-col justify-between"
           >
             <div>
               <div className="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">

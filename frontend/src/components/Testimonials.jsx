@@ -49,14 +49,14 @@ const Testimonials = () => {
     spaceBetween: 24,
     slidesPerView: 1,
     navigation: { prevEl: '.prevarrow', nextEl: '.nextarrow' },
-    breakpoints: { 769: { slidesPerView: 2 }, 1100: { slidesPerView: 3 } },
+    breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } },
     loop: true,
     autoplay: { delay: 5000, disableOnInteraction: false },
     modules: [Navigation, Autoplay],
   }
 
   return (
-    <section className="bg-gry py-12 sm:py-16">
+    <section className="w-full bg-gry py-12 sm:py-16">
       <Container>
         <SectionHeader
           eyebrow={t('customerStories')}

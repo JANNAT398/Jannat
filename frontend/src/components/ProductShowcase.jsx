@@ -23,7 +23,7 @@ const ProductShowcase = ({ allData, title, isCategory, viewAllLink, defaultShowA
   return (
     <Container className="py-6 sm:py-10">
       <div className="flex justify-between items-center mb-6 sm:mb-8">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold font-pop text-black">{title}</h2>
+        <h2 className="text-title font-bold font-pop text-black">{title}</h2>
         {viewAllLink && isCategory ? (
           <Link
             to={viewAllLink}
@@ -43,7 +43,7 @@ const ProductShowcase = ({ allData, title, isCategory, viewAllLink, defaultShowA
       </div>
 
       {isCategory ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-6">
           {displayedData.map((item) => {
             const isSelected = item.isActive
             const catName = getLocalizedCategoryName(item.slug, item.name, language)
@@ -75,7 +75,7 @@ const ProductShowcase = ({ allData, title, isCategory, viewAllLink, defaultShowA
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-0 border border-gray-200 rounded-lg overflow-hidden">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-0 border border-gray-200 rounded-lg overflow-hidden">
           {displayedData.map((item) => (
             <ProductCard key={item.id} product={item} />
           ))}

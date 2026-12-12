@@ -165,24 +165,22 @@ const Shop = () => {
     <>
       <Container className="py-8 pb-16">
         {/* Toolbar */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 mb-8 font-pop">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-dark transition-colors lg:hidden"
-            >
-              <IoOptionsOutline size={18} />
-              {t('filterBtn')}
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8 font-pop">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-dark transition-colors lg:hidden"
+          >
+            <IoOptionsOutline size={18} />
+            {t('filterBtn')}
+          </button>
 
-          <div className="flex items-center gap-2 justify-center">
+          <div className="flex items-center gap-2 order-last w-full sm:order-none sm:w-auto">
             <span className="text-sm text-gray-600 hidden sm:inline">{t('sortBy')}</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="border border-gray-200 rounded-lg px-4 py-2 font-pop text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer min-w-[160px]"
+              className="border border-gray-200 rounded-lg px-4 py-2 font-pop text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer w-full sm:w-auto sm:min-w-[160px]"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -190,7 +188,7 @@ const Shop = () => {
             </select>
           </div>
 
-          <p className="text-sm text-gray-600 text-right">
+          <p className="text-sm text-gray-600 sm:text-right ml-auto">
             <span className="font-semibold text-gray-900">{filtered.length}</span> {t('resultsFound')}
           </p>
         </div>
@@ -343,7 +341,7 @@ const Shop = () => {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                   {paginated.map((product) => (
                     <ProductCard key={product.id} product={product} onQuickView={openQuickView} />
                   ))}

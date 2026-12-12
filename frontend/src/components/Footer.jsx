@@ -47,7 +47,7 @@ const Footer = () => {
       : settings?.shortDescription || site.shortDescription
 
   return (
-    <footer className="bg-primary text-white mt-16">
+    <footer className="w-full bg-primary text-white mt-16">
       {/* Top strip */}
       <div className="border-b border-white/10">
         <Container>
@@ -171,7 +171,7 @@ const Footer = () => {
             <p className="text-sm text-white/50 font-pop text-center md:text-left">
               © {new Date().getFullYear()} {site.name}. {t('allRightsReservedFull')}
             </p>
-            <div className="flex items-center justify-center gap-1.5 flex-wrap mt-4">
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
               {paymentMethods.map((method) => paymentLogos[method.id]
                 ? <img key={method.id} src={paymentLogos[method.id]} alt={method.name} className="h-10 w-16 object-contain" />
                 : <span key={method.id} className="px-2.5 py-1.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-semibold text-white/80">{method.name}</span>)}

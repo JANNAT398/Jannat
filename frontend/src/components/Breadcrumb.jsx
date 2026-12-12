@@ -17,7 +17,7 @@ const Breadcrumb = () => {
   }
 
   return (
-    <div className="bg-primary-dark relative overflow-hidden">
+    <div className="w-full bg-primary-dark relative overflow-hidden">
       <div
         className="absolute inset-0 opacity-[0.08] pointer-events-none"
         style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #FFC928 1px, transparent 0)', backgroundSize: '26px 26px' }}

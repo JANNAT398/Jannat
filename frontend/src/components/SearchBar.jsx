@@ -63,7 +63,7 @@ const SearchBar = () => {
   const showSuggestions = focused && query.trim().length > 0
 
   return (
-    <div className="bg-white">
+    <div className="w-full bg-white">
       <Container>
         <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 py-3.5 md:py-5">
           {/* Row 1 on mobile: Logo + Sign In/Sign Up + Language Toggle */}
@@ -126,8 +126,8 @@ const SearchBar = () => {
           </div>
 
           {/* Row 2 on mobile: compact Search + Wishlist & Cart */}
-          <div className="flex items-center gap-2.5 w-full md:flex-1 md:max-w-[300px] lg:flex-none lg:w-auto lg:max-w-none">
-            <div ref={boxRef} className="relative flex-1 min-w-0 lg:flex-none lg:w-[460px]">
+          <div className="flex items-center gap-2.5 w-full md:flex-1 md:max-w-[300px] lg:max-w-[400px] xl:flex-none xl:w-auto xl:max-w-none">
+            <div ref={boxRef} className="relative flex-1 min-w-0 xl:flex-none xl:w-[440px] 2xl:w-[520px]">
               <form onSubmit={handleSearch} className="flex w-full">
                 <div className="relative flex-1 min-w-0">
                   <FaSearch className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs md:text-sm pointer-events-none" />

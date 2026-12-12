@@ -13,15 +13,15 @@ const MainlayOut = () => {
   const { pathname } = useLocation()
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 shadow-sm">
+    <div className="flex min-h-screen flex-col w-full">
+      <header className="sticky top-0 z-40 w-full shadow-sm">
         <SearchBar />
         <Navbar />
       </header>
 
       {!hideBreadcrumb.includes(pathname) && <Breadcrumb />}
 
-      <main className="flex-1">
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
 

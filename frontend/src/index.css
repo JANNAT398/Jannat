@@ -25,6 +25,20 @@
   --text-hsize: 32px;
   --font-pop: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
+  /* Fluid type scale — one design language that scales smoothly from 320px
+     phones up to 1920px displays. Pure clamp() (no fixed zoom hack), so the
+     same visual identity holds at every width. Min value ≈ 320px viewport,
+     max value reached ≈ 1440px viewport. */
+  --text-2xs: 0.6875rem;                                    /* 11px — badges */
+  --text-display: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);      /* hero h1     32 → 56 */
+  --text-display--line-height: 1.1;
+  --text-title: clamp(1.375rem, 1.05rem + 1.2vw, 2.25rem);  /* section h2  22 → 36 */
+  --text-title--line-height: 1.25;
+  --text-subtitle: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);  /* block h3    18 → 24 */
+  --text-subtitle--line-height: 1.35;
+  --text-lead: clamp(0.9375rem, 0.9rem + 0.3vw, 1.125rem);  /* lead text   15 → 18 */
+  --text-lead--line-height: 1.65;
+
   /* Motion */
   --animate-marquee: marquee 22s linear infinite;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
@@ -120,13 +134,22 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Desktop scale — render the whole site at 80% so it matches the preferred
-   browser-zoom appearance on Windows/desktop. Mobile/tablet stay untouched.
+   Scaling — the site now adapts with a fluid type scale (see the --text-*
+   tokens above) instead of a fixed `zoom` hack, so there is no size jump at
+   any breakpoint and typography scales smoothly on every device.
    --------------------------------------------------------------------------- */
-@media (min-width: 1024px) {
-  html {
-    zoom: 0.8;
-  }
+
+/* ---------------------------------------------------------------------------
+   Global Layout Container — preserves the 1320px centered layout on normal
+   laptops/desktops while expanding proportionally on large monitors so there
+   are no oversized side gaps.
+   --------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: clamp(1320px, 90vw, 2300px);
+  margin-inline: auto;
+  padding-inline: 20px;
+  box-sizing: border-box;
 }
 
 /* ---------------------------------------------------------------------------
@@ -163,9 +186,9 @@
          rounded-full transition-all duration-300 hover:bg-primary hover:text-white;
 }
 
-/* Section heading */
+/* Section heading — fluid, so all section titles stay consistent everywhere */
 .section-title {
-  @apply font-pop text-xl sm:text-2xl lg:text-3xl font-bold text-primary;
+  @apply font-pop text-title font-bold text-primary;
 }
 
 /* Skeleton loader */

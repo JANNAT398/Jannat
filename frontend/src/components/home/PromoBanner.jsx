@@ -42,17 +42,17 @@ const PromoBanner = () => {
             <span className="inline-flex items-center gap-2 bg-accent text-primary rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
               <FaBolt /> {promo?.badge || t('dealOfWeek')}
             </span>
-            <h2 className="font-pop font-extrabold text-2xl sm:text-3xl lg:text-4xl mt-5 text-white leading-tight">
+            <h2 className="font-pop font-extrabold text-title mt-5 text-white">
               {promo ? <>{promo.headlineBefore} <span className="text-accent">{promo.headlineHighlight}</span> {promo.headlineAfter}</> : <>{t('promoHeadlineBefore')} <span className="text-accent">{t('promoHeadlineHighlight')}</span> {t('promoHeadlineAfter')}</>}
             </h2>
-            <p className="font-pop text-white/70 text-sm sm:text-base mt-3 max-w-md">
+            <p className="font-pop text-white/70 text-lead mt-3 max-w-md">
               {promo?.description || t('promoDesc')}
             </p>
 
             {/* Countdown */}
-            <div className="flex gap-2.5 sm:gap-3 mt-6">
+            <div className="flex gap-2 sm:gap-3 mt-6">
               {units.map((u) => (
-                <div key={u.label} className="bg-white/10 backdrop-blur rounded-xl px-3 sm:px-4 py-2.5 text-center min-w-[62px]">
+                <div key={u.label} className="bg-white/10 backdrop-blur rounded-xl px-2 sm:px-4 py-2.5 text-center min-w-[44px] sm:min-w-[62px]">
                   <div className="font-pop font-bold text-xl sm:text-2xl text-accent leading-none">
                     {String(u.value ?? 0).padStart(2, '0')}
                   </div>

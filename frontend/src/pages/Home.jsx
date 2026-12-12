@@ -66,7 +66,7 @@ const Home = () => {
 
       {/* Trust features */}
       <Container className="py-8 sm:py-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {visibleFeatures.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex items-center gap-3.5 p-4 bg-gry rounded-xl hover:shadow-md transition-shadow">
               <span className="w-12 h-12 shrink-0 rounded-full bg-white flex items-center justify-center">

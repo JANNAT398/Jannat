@@ -46,7 +46,7 @@ const Cart = () => {
       <div className="flex flex-col lg:flex-row gap-8">
         <div className="flex-1">
           <div className="border border-gray-200 rounded-lg overflow-hidden">
-            <div className="hidden sm:block min-w-[500px]">
+            <div className="hidden sm:block">
               <div className="grid grid-cols-[2fr_1fr_1fr_1fr] bg-gry p-4 font-pop text-sm font-semibold">
                 <span>{t('product')}</span>
                 <span className="text-center">{t('price')}</span>

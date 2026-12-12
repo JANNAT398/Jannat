@@ -64,7 +64,7 @@ export const SectionHeader = ({
               {renderTitle()}
             </h2>
             {subtitle && (
-              <p className="font-pop text-sm sm:text-base text-gray-500 mt-3 max-w-xl mx-auto">
+              <p className="font-pop text-lead text-gray-500 mt-3 max-w-xl mx-auto">
                 {subtitle}
               </p>
             )}
@@ -102,7 +102,7 @@ export const SectionHeader = ({
               <h2 className="section-title relative inline-block">{renderTitle()}</h2>
             </div>
             {subtitle && (
-              <p className="font-pop text-sm sm:text-base text-gray-500 mt-4 max-w-xl">
+              <p className="font-pop text-lead text-gray-500 mt-4 max-w-xl">
                 {subtitle}
               </p>
             )}
